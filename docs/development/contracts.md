@@ -1,5 +1,21 @@
 # Contratos de arquitetura
-Não há contrato público implementado da CLI. O [plano](roadmap.md) registra os comandos solicitados e propostas para nomes, cópias e Bash. Antes de estabilizar a interface, documente argumentos, saídas, códigos de retorno, formato persistente e interação com o shell. O [esquema de métricas](metrics.schema.json) pertence ao desenvolvimento.
+## Primeira entrega aprovada
+
+O [pedido](../prompts/2026-12-29-primeira-entrega.md) define a interface para Linux e Python 3.11+, com argparse e biblioteca padrão em execução. O [esquema de métricas](metrics.schema.json) pertence ao desenvolvimento.
+
+| Chamada | stdout em caso de sucesso | Efeito |
+|---|---|---|
+| `rices add NAME FILE` | vazio | Copia um arquivo regular legível sem alterar a origem nem substituir cadastro. |
+| `rices list` | nomes em ordem determinística, um por linha | Biblioteca ausente ou vazia produz saída vazia. |
+| `rices read NAME` | bytes exatos da cópia, inclusive ao redirecionar | Falha se ausente. |
+
+Consultas não criam a biblioteca. Nenhum comando executa conteúdo ou interpreta nomes no shell. Ajuda com `--help`. Sucesso retorna 0, falha operacional 1 e sintaxe ou nome inválido 2. Diagnósticos em inglês vão para stderr.
+
+Cada nome em NFC identifica um arquivo independente, sem extensão imposta. A caixa importa. Espaços internos e acentos são válidos. Recusam-se nomes vazios, espaços nas pontas, controles, barras, ponto e ponto duplo, hífen inicial e os verbos `add`, `list`, `read`, `update` e `remove`.
+
+A raiz de dados é `$XDG_DATA_HOME` absoluto ou, se ausente, vazio ou relativo, `$HOME/.local/share`. Sob ela, `rices/` e `rices/scripts/` usam 0700. Cada cadastro em `scripts/` usa 0600. Preservar permissões externas, impedir desvios por links, publicar apenas cópias completas e recusar colisões inclusive entre processos.
+
+## Revisão
 
 Ao revisar mensagens do terminal, confira se algum consumidor depende do texto, do canal de saída ou do código de retorno. Para mudar um contrato aprovado, siga esta sequência.
 
