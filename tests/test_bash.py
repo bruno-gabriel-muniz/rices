@@ -217,7 +217,7 @@ read -r line
 """)
     pid, terminal = pty.fork()
     if pid == 0:
-        os.execv(BASH[0], [*BASH, "-i"])
+        os.execve(BASH[0], [*BASH, "-i"], {**os.environ, "PS1": "rices-ready> "})
 
     def until(token):
         start = time.monotonic()
@@ -235,7 +235,8 @@ read -r line
         os.write(terminal, b"rices demo\n")
         until(b"ready:go")
         os.write(terminal, b"\x03")
-        until(b"^C")
+        # The terminal echoes ^C before Bash finishes flushing pending input.
+        assert b"^C" in until(b"rices-ready> ")
         os.write(terminal, b"""printf 'status:%s done' "$?"\n""")
         assert b"status:130 done" in until(b"130 done")
         assert not Path("ran").exists()

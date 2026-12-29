@@ -96,3 +96,7 @@ done
 | Persistente integrado | 42,696 |
 
 A diferença entre medianas convencionais foi 3,039 ms por chamada nessa máquina. A ativação é separada. Não extrapolar para scripts grandes, outros volumes ou Distrobox.
+
+### Reproduzir interrupções
+
+Execute Pytest em primeiro plano. Um job assíncrono de Bash sem controle de tarefas pode herdar SIGINT ignorado e invalidar as verificações. No pseudoterminal, o eco de Ctrl+C pode chegar antes de o Bash aceitar o próximo comando. O teste aguarda o prompt após a interrupção e exige tanto o eco quanto o estado 130.
