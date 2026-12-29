@@ -99,9 +99,9 @@ def _directories(stack, root, anchor, *, create_shell=False):
     directories = {"exec": anchor}
     try:
         directories["shell"] = _private(stack, root, "shell", create_shell)
-    except FileNotFoundError:
+    except FileNotFoundError as error:
         if create_shell:
-            raise
+            raise OSError("storage directory changed") from error
     return directories
 
 

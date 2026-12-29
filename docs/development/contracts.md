@@ -62,6 +62,8 @@ Para `shell`, aceitar vazio ou corpo sem shebang sob declaração do autor. Se c
 
 Escritores antigos podem duplicar nomes porque desconhecem a irmã. Consulte a [recuperação](../../README.md#guardar-e-consultar). A integração voluntária via `rices --init bash`, o arquivo privado desvinculado e a validação integral antes de `source` estão aprovados para etapa posterior, sem `eval` nem mudanças automáticas na inicialização.
 
+Se `shell/` desaparecer entre a criação e a abertura ou for substituído durante a preparação, o cadastro persistente falha com diagnóstico de mudança no armazenamento. Para testar a diferença entre ausência normal e falha de escrita, [test_storage.py](../../tests/test_storage.py) intercala remoção após mkdir e troca após a cópia. Uma falha de publicação deve preservar o erro inicial e qualquer link temporário alheio.
+
 ### Fronteiras internas para o despacho
 
 - `storage.select(name)` fornece uma `Selection` no contexto. Consumir `name`, `mode`, `version` e o fluxo binário `script` dentro dele, já sem trava. Os descritores de diretório servem à revalidação interna em `_current`.

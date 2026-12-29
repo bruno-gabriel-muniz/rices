@@ -267,3 +267,65 @@ def test_shell_update_failure(monkeypatch, library, failure):
     entry = library.parent / "shell/x"
     assert list(entry.parent.iterdir()) == [entry]
     assert entry.read_bytes() == b"old"
+
+
+def test_empty_root_does_not_create_anchor(library):
+    library.parent.mkdir(parents=True, mode=0o700)
+    assert storage.entries() == []
+    assert not list(library.parent.iterdir())
+
+
+def test_shell_disappears_during_creation(monkeypatch, library):
+    Path("source").touch()
+    mkdir = os.mkdir
+
+    def disappear(name, *args, **kwargs):
+        mkdir(name, *args, **kwargs)
+        if name == "shell":
+            os.rmdir(name, dir_fd=kwargs["dir_fd"])
+
+    monkeypatch.setattr(os, "mkdir", disappear)
+    with pytest.raises(OSError, match="storage directory changed"):
+        storage.add("x", "source", shell=True)
+    assert not list(library.iterdir())
+
+
+def test_shell_replaced_during_preparation(monkeypatch, library):
+    Path("source").touch()
+    shell = library.parent / "shell"
+    copy = storage.shutil.copyfileobj
+
+    def move(source, target):
+        copy(source, target)
+        shell.rename("old")
+        shell.mkdir(mode=0o700)
+
+    monkeypatch.setattr(storage.shutil, "copyfileobj", move)
+    with pytest.raises(OSError, match="storage directory changed"):
+        storage.add("x", "source", shell=True)
+    assert not list(shell.iterdir())
+    assert not list(Path("old").iterdir())
+
+
+@pytest.mark.parametrize("foreign", [False, True])
+def test_failed_publication_preserves_foreign_links(monkeypatch, library, foreign):
+    Path("source").write_bytes(b"old")
+    storage.add("x", "source", shell=True)
+    shell = library.parent / "shell"
+    Path("source").write_bytes(b"new")
+    link = os.link
+
+    def fail(src, pending, **kwargs):
+        if foreign:
+            link("source", pending, **kwargs)
+        raise OSError("publication failed")
+
+    monkeypatch.setattr(os, "link", fail)
+    with pytest.raises(OSError, match="publication failed"):
+        storage.update("x", "source")
+    assert (shell / "x").read_bytes() == b"old"
+    leftovers = list(shell.glob("-update-*"))
+    if foreign:
+        assert len(leftovers) == 1 and leftovers[0].samefile("source")
+    else:
+        assert not leftovers

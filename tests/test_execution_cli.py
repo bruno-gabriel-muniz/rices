@@ -212,3 +212,15 @@ def test_terminal_and_interrupt():
     finally:
         os.close(slave)
         os.close(terminal)
+
+
+def test_selected_descriptor_cannot_be_inherited(monkeypatch):
+    register("demo", b"touch ran")
+
+    def deny(fd, inheritable):
+        raise PermissionError(13, "Permission denied")
+
+    monkeypatch.setattr(os, "set_inheritable", deny)
+    with pytest.raises(OSError, match="cannot expose stored script descriptor"):
+        execution.run("demo", [])
+    assert not Path("ran").exists()
