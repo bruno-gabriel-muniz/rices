@@ -137,3 +137,31 @@ def test_bad_environment(monkeypatch):
     cli("list", code=1)
     monkeypatch.setenv("HOME", str(Path.cwd()) + "/../outside")
     cli("list", code=1)
+
+
+@pytest.mark.parametrize("suffix", ["user", ""])
+def test_symlink_in_home(tmp_path, monkeypatch, suffix):
+    home = tmp_path / "physical" / suffix
+    home.mkdir(parents=True)
+    alias = tmp_path / "alias"
+    alias.symlink_to(tmp_path / "physical")
+    monkeypatch.setenv("HOME", str(alias / suffix))
+    monkeypatch.delenv("XDG_DATA_HOME")
+    Path("source").write_bytes(b"example")
+    cli("add", "demo", "source")
+    assert (home / ".local/share/rices/scripts/demo").read_bytes() == b"example"
+    assert cli("list") == b"demo\n"
+    assert cli("read", "demo") == b"example"
+
+
+@pytest.mark.parametrize("component", [".local", ".local/share"])
+def test_symlink_below_home(tmp_path, monkeypatch, component):
+    monkeypatch.delenv("XDG_DATA_HOME")
+    target = tmp_path / "target"
+    target.mkdir()
+    link = tmp_path / component
+    link.parent.mkdir(exist_ok=True)
+    link.symlink_to(target)
+    Path("source").write_bytes(b"example")
+    cli("add", "demo", "source", code=1)
+    assert not list(target.iterdir())

@@ -26,19 +26,20 @@ def normalize(name: str) -> str:
     return name
 
 
-def _data_home() -> Path:
+def _data_home() -> tuple[Path, int]:
+    """Return the data path and the number of HOME components allowed to follow links."""
     data = Path(os.environ.get("XDG_DATA_HOME", ""))
     if data.is_absolute():
-        return data
+        return data, 0
     home = Path(os.environ.get("HOME", ""))
     if not home.is_absolute():
         raise OSError("set an absolute HOME or XDG_DATA_HOME")
-    return home / ".local/share"
+    return home / ".local/share", len(home.parts)
 
 
 @contextmanager
 def _library(*, create=False):
-    base = _data_home()
+    base, home_parts = _data_home()
     if ".." in base.parts:
         raise OSError("parent traversal in data path")
     # Anchor each lookup to the directory already opened, even during renames.
@@ -51,7 +52,9 @@ def _library(*, create=False):
                     os.mkdir(part, 0o700, dir_fd=parent)
                 except FileExistsError:
                     pass
-            flags = os.O_DIRECTORY | os.O_NOFOLLOW
+            flags = os.O_DIRECTORY
+            if index >= home_parts:
+                flags |= os.O_NOFOLLOW
             if not private:
                 flags |= os.O_PATH
             parent = os.open(part, flags, dir_fd=parent)

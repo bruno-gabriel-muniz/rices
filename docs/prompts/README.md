@@ -15,3 +15,5 @@ Textos de referência histórica. Consulte o plano vigente para distinguir requi
 O [pedido de importação do kit 1.0](2026-12-29-importar.md) foi preservado integralmente. Plano em `dd81ade` e coletor em `0c7a3e7`. Método adotado em `9e6c8b4` com perfil misto, sem decisões substituídas. Registre nos próximos pedidos a data, anexos, estado, decisões substituídas, cortes de privacidade e commits conhecidos. As instruções vigentes ficam em [AGENTS.md](../../AGENTS.md).
 
 [Primeira entrega funcional](2026-12-29-primeira-entrega.md), mensagem integral da conversa, sem anexos ou cortes. Etapa implementada e testada, com contrato em `4071ec8` e armazenamento em `426a4ad`. Aprova Python 3.11+, Linux, armazenamento privado e os [contratos](../development/contracts.md) de cadastro, listagem e leitura, resolvendo as propostas correspondentes do planejamento.
+
+[Correção de HOME simbólico](2026-12-29-home.md) de 2026-12-29, pedido integral sem anexos ou cortes. Corrige a restrição de caminhos físicos em HOME observada em `5d91ef2`. Implementada e testada com publicação por O_TMPFILE preservada.

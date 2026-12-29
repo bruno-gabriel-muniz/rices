@@ -36,7 +36,7 @@ Este exemplo usa uma biblioteca temporária e cria dois arquivos de exemplo. Exe
 
 A lista mostra `meu projeto`. O cadastro e a comparação bem-sucedidos ficam em silêncio. A leitura preserva até bytes binários e a ausência de quebra de linha final. Redirecione conteúdo desconhecido para um arquivo novo. O shell trunca um destino existente antes de chamar o Rices.
 
-Sem as variáveis do exemplo, os arquivos ficam em `$XDG_DATA_HOME/rices/scripts/` quando XDG_DATA_HOME é absoluto. Se estiver ausente, vazio ou relativo, vale `$HOME/.local/share/rices/scripts/`. Use caminhos físicos sem links. Se `/home` for um link e você usar o local padrão, pode definir `export XDG_DATA_HOME="$(realpath "$HOME")/.local/share"` na sessão. Essa variável também afeta outros programas da sessão.
+Sem as variáveis do exemplo, os arquivos ficam em `$XDG_DATA_HOME/rices/scripts/` quando XDG_DATA_HOME é absoluto. Se estiver ausente, vazio ou relativo, vale `$HOME/.local/share/rices/scripts/`. No local padrão, o caminho de `HOME` pode conter links simbólicos. A partir de `.local`, use diretórios sem links. Se definir `XDG_DATA_HOME` absoluto, use um caminho sem links em toda a hierarquia.
 
 Nomes distinguem maiúsculas e minúsculas e aceitam espaços internos e acentos. Formas equivalentes em Unicode NFC colidem. Se o nome já existir, consulte `rices list` e escolha outro. Para erros de acesso, confira a origem, o proprietário e os modos da biblioteca. Consulte os [limites de nomes e armazenamento](docs/development/contracts.md). Use `--help` também em cada comando. O código de saída é 0 em sucesso, 1 para falha operacional e 2 para uso inválido.
 
