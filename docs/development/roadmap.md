@@ -39,13 +39,11 @@ Ler a nova origem antes da troca. Gravar em arquivo temporário no mesmo sistema
 
 Conferir o aviso e o nome antes da confirmação. Enter, recusa, interrupção e fim da entrada devem conservar a cópia. Aceitar apenas `y` e `yes` como confirmação. Após confirmar, verificar que só o cadastro escolhido desapareceu da lista e que o original continua intacto. A [jornada pela CLI instalada](../../tests/test_remove_cli.py) cobre as seis chamadas e os conflitos durante atualização, confirmação e execução.
 
-### 4. Entrar em um projeto no Bash atual
+### 4. Entrar em um projeto no Bash atual — proposta em revisão
 
-Mudanças de diretório e de ambiente feitas no processo filho não passam ao Bash que o iniciou. Para entrar no JokerTask e continuar trabalhando ali, propor uma função Bash carregada voluntariamente. Ela consultaria o executável e usaria `source` apenas na cópia confiável selecionada, mantendo `rices "meu projeto"`. A marcação no cadastro, por exemplo `add --shell`, e o protocolo de consulta ainda precisam de decisão. Exibir o modo na lista. Sem integração, explicar como habilitá-la e falhar para cadastros persistentes.
+A [proposta v1](bash.md) detalha o [pedido de planejamento](../prompts/2026-12-29-bash.md). A integração permanece indisponível. A recomendação é separar os cadastros persistentes por diretório e carregar no Bash apenas uma entrega completa da versão escolhida. A ativação seria voluntária por `source <(rices --init bash)`. A indicação do modo ficaria em `rices list --long`, preservando a lista simples e o nome `init`.
 
-Não usar `eval` na saída de scripts nem editar arquivos pessoais de inicialização. Um script carregado pode alterar opções, variáveis e funções ou fechar o terminal com `exit`. Orientar o uso de `return` em falhas. Um subshell interativo seria outra opção, mas sair dele restaura o ambiente anterior.
-
-Em `bash --noprofile --norc`, preparar projeto e venv temporários. Registrar o estado inicial e chamar o modo comum, conferindo que o pai ficou intacto. Habilitar a integração e repetir com cadastro persistente. **No mesmo Bash**, após a chamada, comparar `PWD` com a pasta do projeto, `VIRTUAL_ENV` com o venv e `command -v python` com o caminho de seu interpretador. Testar também integração ausente e falha de ativação.
+Os [ensaios isolados](bash-experiments.md) verificaram o caso JokerTask com venv sintética e demonstraram o risco de carregar um fluxo cujo produtor falha. Após aprovação, repetir no mesmo Bash com a CLI instalada, conferir PWD, VIRTUAL_ENV e a resolução de Python, comparar com execução convencional e testar integração ausente, ativação falha, interrupções e trocas concorrentes.
 
 ### 5. Instalar e documentar
 

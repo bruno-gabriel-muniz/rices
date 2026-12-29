@@ -7,6 +7,7 @@ Leia apenas a linha da tarefa e o AGENTS.md mais próximo dos arquivos afetados.
 | Coordenar e retomar | [AGENTS.md](AGENTS.md) | Estado do Git, checkpoint e próxima ação |
 | Alterar uma fronteira pública | [Contratos](docs/development/contracts.md) | Compatibilidade, regressão e aprovação |
 | Mudar uma interação | [Interfaces](docs/development/interfaces.md) | Jornada, falhas e cancelamento |
+| Revisar a quarta entrega | [Proposta Bash pendente](docs/development/bash.md) | [Ensaios isolados](docs/development/bash-experiments.md) e decisões para aprovação |
 | Avaliar consumo | [Métricas](docs/development/metrics.md) | python3 scripts/test-metrics.py |
 | Localizar um pedido | [Histórico](docs/prompts/README.md) | Conferir o pedido no commit |
 | Escrever para pessoas | [Documentação](docs/development/writing.md) | Comandos, links e rótulos |
