@@ -9,7 +9,7 @@ O repositório começou vazio. O [pedido de Bruno](../prompts/2026-12-29-rices.m
 | `rices add "meu projeto" "./entrar.sh"` | Guardar uma cópia independente do arquivo. |
 | `rices list` | Mostrar todos os nomes cadastrados. |
 | `rices read "meu projeto"` | Mostrar o conteúdo guardado sem executá-lo. |
-| `rices "meu projeto" [ARG ...]` | Executar a cópia pelo nome e encaminhar argumentos. |
+| `rices "meu projeto" [ARG ...]` | Executar a cópia convencional pelo nome e encaminhar argumentos. |
 | `rices update "meu projeto" "./novo.sh"` | Substituir a cópia de um cadastro existente. |
 | `rices remove "meu projeto"` | Identificar a cópia, avisar que a exclusão é irreversível e aguardar confirmação antes de apagar. |
 
@@ -19,7 +19,7 @@ A unidade de cadastro é um arquivo. Dependências, caminhos e auxiliares ficam 
 
 A etapa 1 usa Python 3.11+ e argparse no Linux. A interface e o armazenamento estão separados. Pytest e coverage são ferramentas de desenvolvimento. O empacotamento local usa pyproject.toml.
 
-A etapa 2 usa o shebang ou Bash padrão e substitui o processo da CLI pelo interpretador. A etapa 3 publica atualizações por substituição atômica e valida a versão antes da remoção confirmada. As etapas 4 e 5 seguem propostas, incluindo a integração opcional com Bash e a distribuição. Em Distrobox com HOME compartilhado, verificar visibilidade e execução no ambiente da chamada.
+A etapa 2 usa o shebang ou Bash padrão e substitui o processo da CLI pelo interpretador. A etapa 3 publica atualizações por substituição atômica e valida a versão antes da remoção confirmada. A etapa 4 está parcialmente implementada. A distribuição permanece proposta. Em Distrobox com HOME compartilhado, verificar visibilidade e execução no ambiente da chamada.
 
 ## Entregas e testes
 
@@ -39,11 +39,13 @@ Ler a nova origem antes da troca. Gravar em arquivo temporário no mesmo sistema
 
 Conferir o aviso e o nome antes da confirmação. Enter, recusa, interrupção e fim da entrada devem conservar a cópia. Aceitar apenas `y` e `yes` como confirmação. Após confirmar, verificar que só o cadastro escolhido desapareceu da lista e que o original continua intacto. A [jornada pela CLI instalada](../../tests/test_remove_cli.py) cobre as seis chamadas e os conflitos durante atualização, confirmação e execução.
 
-### 4. Entrar em um projeto no Bash atual — proposta em revisão
+### 4. Entrar em um projeto no Bash atual — incrementos 1 e 2 concluídos
 
-A [proposta v1](bash.md) detalha o [pedido de planejamento](../prompts/2026-12-29-bash.md). A integração permanece indisponível. A recomendação é separar os cadastros persistentes por diretório e carregar no Bash apenas uma entrega completa da versão escolhida. A ativação seria voluntária por `source <(rices --init bash)`. A indicação do modo ficaria em `rices list --long`, preservando a lista simples e o nome `init`.
+O [pedido de implementação](../prompts/2026-12-29-modos.md) aprova a [arquitetura v1](bash.md). A biblioteca seleciona os dois modos sem migração. A [jornada instalada](../../tests/test_modes_cli.py) cobre `add --shell`, `list --long`, leitura, atualização, remoção e recusa de execução persistente. A chamada convencional continua disponível.
 
-Os [ensaios isolados](bash-experiments.md) verificaram o caso JokerTask com venv sintética e demonstraram o risco de carregar um fluxo cujo produtor falha. Após aprovação, repetir no mesmo Bash com a CLI instalada, conferir PWD, VIRTUAL_ENV e a resolução de Python, comparar com execução convencional e testar integração ausente, ativação falha, interrupções e trocas concorrentes.
+Pendentes de outro pedido, o incremento 3 reúne despacho e função voluntária, e o 4 verifica a jornada integrada e documenta a ativação. A integração Bash permanece indisponível.
+
+Os [ensaios isolados](bash-experiments.md) verificaram o caso JokerTask com venv sintética e demonstraram o risco de carregar um fluxo cujo produtor falha. Quando houver integração, repetir no mesmo Bash com a CLI instalada, conferir PWD, VIRTUAL_ENV e a resolução de Python, comparar com execução convencional e testar integração ausente, ativação falha, interrupções e trocas concorrentes.
 
 ### 5. Instalar e documentar
 

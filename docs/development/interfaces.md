@@ -8,5 +8,7 @@ O [exemplo de execução](../../README.md#executar-um-cadastro) mostra Bash, Pyt
 
 Os [exemplos de atualização e remoção](../../README.md#atualizar-um-cadastro) mostram substituição silenciosa e confirmação por teclado. A [jornada instalada](../../tests/test_remove_cli.py) valida a remoção após cancelamento, os canais da confirmação, os retornos e a versão em execução durante mudanças no cadastro.
 
+A [jornada de modos](../../tests/test_modes_cli.py) usa a CLI instalada. O [exemplo de Bash](../../README.md#guardar-scripts-para-bash) mostra a ordem e a saída. O aviso de remoção persistente identifica `shell script`. Diante de conflito, confira as duas pastas antes de tentar novamente. Uma recusa de execução persistente preserva a cópia para consulta.
+
 ## Jornadas futuras
 - **Entrar no projeto** exige verificar o ambiente no próprio shell após o retorno. Teste a recuperação quando a integração opcional faltar.

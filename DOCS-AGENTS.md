@@ -14,14 +14,14 @@ Leia apenas a linha da tarefa e o AGENTS.md mais próximo dos arquivos afetados.
 
 ## CLI e testes
 
-Prepare a [instalação editável](README.md#preparar-o-ambiente). A entrada `rices` e `python -m rices` usam [argparse](rices/__main__.py) para gerenciamento e ajuda. A chamada por nome encaminha os argumentos ao [módulo de execução](rices/execution.py). Consulte o [contrato](docs/development/contracts.md) e o [empacotamento](pyproject.toml). Com a venv ativa, use `python -m pytest tests/test_cli.py` para cadastro, listagem e leitura, `python -m pytest tests/test_update_cli.py tests/test_remove_cli.py` para alterações e a jornada que usa a entrada instalada, `python -m pytest tests/test_execution_cli.py` para execução ou `python -m pytest` para a suíte inteira.
+Prepare a [instalação editável](README.md#preparar-o-ambiente). A entrada `rices` e `python -m rices` usam [argparse](rices/__main__.py) para gerenciamento e ajuda. A chamada por nome encaminha os argumentos ao [módulo de execução](rices/execution.py). Consulte o [contrato](docs/development/contracts.md) e o [empacotamento](pyproject.toml). Com a venv ativa, use `python -m pytest tests/test_cli.py` para cadastro, listagem e leitura, `python -m pytest tests/test_update_cli.py tests/test_remove_cli.py` para alterações e a jornada que usa a entrada instalada, `python -m pytest tests/test_execution_cli.py` para execução, `python -m pytest tests/test_modes_cli.py` para a jornada instalada nos dois modos ou `python -m pytest` para a suíte inteira.
 
 Para medir linhas e ramificações incluindo os processos da CLI, execute da raiz em uma venv com o extra test. A combinação reúne os arquivos da execução paralela. A configuração de cobertura salva a observação da CLI antes de `execv`. Use um checkout sem fragmentos de medições anteriores.
 
 ```bash
 python -m coverage run -m pytest -q
 python -m coverage combine
-python -m coverage report -m
+python -m coverage report -m --precision=2
 ```
 
 ## Escopo atual

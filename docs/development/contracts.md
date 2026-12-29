@@ -47,6 +47,21 @@ O [pedido](../prompts/2026-12-29-modos.md) aprova a [arquitetura v1](bash.md). O
 
 Cada seleção resolve o nome NFC em ambas sob flock compartilhado na âncora. Entrada insegura homônima impede seleção e publicação. A lista filtra entradas inválidas e falha antes da saída se duas válidas colidirem. Publicações e remoções conferem as duas pastas sob bloqueio exclusivo, inclusive se a irmã surgiu durante a cópia. Update e remoção exigem o mesmo modo, dispositivo, inode, ctime em nanossegundos e integridade. A cópia anônima e sua validação ocorrem fora da trava no volume de destino. A confirmação identifica o modo para persistentes. O descritor escolhido continua válido após troca de modo por remoção e novo cadastro.
 
+O segundo incremento acrescenta as formas abaixo. Sucesso de gerenciamento retorna 0, falha operacional 1 e erro de sintaxe ou nome 2. Vale o tratamento de interrupção anterior. As novas opções exigem grafia completa. Depois de um nome de execução, inclusive `init`, são argumentos do script.
+
+| Chamada | Comportamento entregue |
+|---|---|
+| `rices add --shell NAME FILE` | Publica silenciosamente a cópia persistente validada. Sem a opção, aceita bytes arbitrários em `exec`. Nome único global. |
+| `rices list --long` | Mesmo conjunto e ordem global de `rices list`. Modo literal `exec` ou `shell`, TAB, nome UTF-8 e LF. A forma simples mantém só nome e LF. |
+| `rices read NAME` | Bytes exatos em ambos os modos. |
+| `rices update NAME FILE` | Preserva o modo e valida o conteúdo novo conforme o destino. |
+| `rices remove NAME` | Mesma confirmação por stdin e revalidação da terceira entrega. A conversão requer remover e cadastrar novamente, sem reserva de nome. |
+| `rices NAME [ARG ...]` | Em `exec`, mantém a segunda entrega. Em `shell`, retorna 1 com stdout vazio e diagnóstico em inglês em stderr, sem iniciar interpretador. |
+
+Para `shell`, aceitar vazio ou corpo sem shebang sob declaração do autor. Se começar com `#!`, aplicar a gramática e o limite de 255 bytes da segunda entrega. Admitir apenas `/bin/bash` ou `/usr/bin/bash` sem argumento, ou `/usr/bin/env` com argumento literal `bash`. Recusar NUL em qualquer posição. A validação não interpreta sintaxe. Conteúdo externo incompatível em cadastro estruturalmente válido ainda permite leitura, reparo e remoção.
+
+Escritores antigos podem duplicar nomes porque desconhecem a irmã. Consulte a [recuperação](../../README.md#guardar-e-consultar). A integração voluntária via `rices --init bash`, o arquivo privado desvinculado e a validação integral antes de `source` estão aprovados para etapa posterior, sem `eval` nem mudanças automáticas na inicialização.
+
 ### Fronteiras internas para o despacho
 
 - `storage.select(name)` fornece uma `Selection` no contexto. Consumir `name`, `mode`, `version` e o fluxo binário `script` dentro dele, já sem trava. Os descritores de diretório servem à revalidação interna em `_current`.

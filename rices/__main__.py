@@ -34,13 +34,16 @@ def _confirm_removal(name: str) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(
         prog="rices", description="Manage private script copies.",
-        epilog="Run a stored script with: rices NAME [ARG ...]",
+        epilog="Run an exec script with: rices NAME [ARG ...]",
     )
     commands = parser.add_subparsers(dest="command", required=True)
-    add = commands.add_parser("add", help="store an independent copy")
+    add = commands.add_parser("add", allow_abbrev=False, help="store an independent copy")
+    add.add_argument("--shell", action="store_true",
+                     help="store a persistent Bash script (execution unavailable)")
     add.add_argument("name")
     add.add_argument("file")
-    commands.add_parser("list", help="list stored script names")
+    listing = commands.add_parser("list", allow_abbrev=False, help="list stored script names")
+    listing.add_argument("--long", action="store_true", help="show mode and name separated by TAB")
     read = commands.add_parser("read", help="write a stored script to stdout")
     read.add_argument("name")
     update = commands.add_parser("update", help="replace a stored copy")
@@ -58,14 +61,15 @@ def main() -> int:
         if args is None:
             return execution.run(argv[0], argv[1:])
         if args.command == "add":
-            storage.add(args.name, args.file)
+            storage.add(args.name, args.file, shell=args.shell)
         elif args.command == "update":
             storage.update(args.name, args.file)
         elif args.command == "remove":
             return _confirm_removal(args.name)
         elif args.command == "list":
-            for name in storage.names():
-                sys.stdout.buffer.write(name.encode("utf-8") + b"\n")
+            for name, mode in storage.entries():
+                line = f"{mode}\t{name}" if args.long else name
+                sys.stdout.buffer.write(line.encode("utf-8") + b"\n")
         else:
             storage.read(args.name, sys.stdout.buffer)
         sys.stdout.buffer.flush()
