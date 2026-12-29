@@ -1,8 +1,7 @@
 # Contratos de arquitetura
 Não há contrato público implementado da CLI. O [plano](roadmap.md) registra os comandos solicitados e propostas para nomes, cópias e Bash. Antes de estabilizar a interface, documente argumentos, saídas, códigos de retorno, formato persistente e interação com o shell. O [esquema de métricas](metrics.schema.json) pertence ao desenvolvimento.
 
-Para mudar um contrato aprovado, siga esta sequência.
-Uma interface gráfica pode mudar sem alterar o contrato.
+Ao revisar mensagens do terminal, confira se algum consumidor depende do texto, do canal de saída ou do código de retorno. Para mudar um contrato aprovado, siga esta sequência.
 
 1. Descreva o problema com um exemplo mínimo e o comportamento atual.
 2. Proponha o menor diff possível. Mostre consumidores afetados, compatibilidade, migração e recuperação.
