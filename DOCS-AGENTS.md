@@ -1,0 +1,23 @@
+# Mapa de trabalho
+
+Leia apenas a linha da tarefa e o AGENTS.md mais próximo dos arquivos afetados.
+
+| Tarefa | Referência | Validação |
+|---|---|---|
+| Coordenar e retomar | [AGENTS.md](AGENTS.md) | Estado do Git, checkpoint e próxima ação |
+| Alterar uma fronteira pública | [Contratos](docs/development/contracts.md) | Compatibilidade, regressão e aprovação |
+| Mudar uma interação | [Interfaces](docs/development/interfaces.md) | Jornada, falhas e cancelamento |
+| Avaliar consumo | [Métricas](docs/development/metrics.md) | python3 scripts/test-metrics.py |
+| Localizar um pedido | [Histórico](docs/prompts/README.md) | Conferir o pedido no commit |
+| Escrever para pessoas | [Documentação](docs/development/writing.md) | Comandos, links e rótulos |
+
+## Escopo atual
+
+O [plano](docs/development/roadmap.md) separa requisitos das opções técnicas. Ainda não há código da CLI, contratos implementados, build, CI, pacote, testes funcionais ou cobertura do produto.
+
+- Em Linux, confira `git --version` e `python3 --version` (3.11+). Em `scripts/`, o coletor e seu adaptador usam a biblioteca padrão. Valide com `python3 scripts/test-metrics.py`. O [esquema](docs/development/metrics.schema.json) e a [licença MIT de origem](docs/development/metrics-LICENSE.txt) acompanham essas ferramentas.
+- Para documentação em `docs/`, confira os destinos dos links e use `git diff --check` e `git diff --cached --check`. Ao registrar pedidos, confira o arquivo com `git show HEAD:caminho`, substituindo caminho pelo nome relativo.
+- O [perfil misto](.codex/config.toml) propõe Astra Médio na coordenação. Em delegações autorizadas, [gui](.codex/agents/gui.toml) cuida do terminal e [backend](.codex/agents/backend.toml) do armazenamento e execução, ambos com Sol Médio. O coordenador integra, revisa e faz commits.
+- Use uma nova sessão em projeto confiável para carregar os perfis. Valide os TOML com `tomllib` e confira `codex app-server --strict-config --print-startup-config` e os papéis em `codex debug prompt-input` localmente. Preserve os limites e a precedência do cliente. Não publique a saída bruta.
+
+O fluxo vem do Método Codex 1.0, baseado no [InstallApps em revisão fixa](https://github.com/bruno-gabriel-muniz/InstallApps/tree/5e264f45ba6bbe8ba510d8926460dc9e2b6330d7).

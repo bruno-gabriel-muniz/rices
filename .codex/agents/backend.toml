@@ -1,0 +1,12 @@
+name = "backend"
+description = "Armazenamento privado, execução de scripts, integração com Bash e testes isolados."
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
+service_tier = "default"
+developer_instructions = """
+Scope: Armazenamento privado, execução de scripts, integração com Bash e testes isolados. Read DOCS-AGENTS.md and the relevant local instructions.
+Work only in assigned files. Preserve public contracts and user changes.
+Report proposed contract changes to the coordinator. Never delegate, stage,
+commit, push or modify the shared checkpoint. Report results, changed paths,
+tests, failures and pending risks concisely. Avoid duplicating validation.
+"""
