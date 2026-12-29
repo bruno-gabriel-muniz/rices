@@ -20,7 +20,7 @@ testpaths = ["tests"]
 [tool.coverage.run]
 source = ["rices"]
 branch = true
-patch = ["subprocess"]
+patch = ["subprocess", "execv"]
 
 [project.scripts]
 rices = "rices.__main__:main"

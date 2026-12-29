@@ -9,11 +9,23 @@ O [pedido](../prompts/2026-12-29-primeira-entrega.md) define a interface para Li
 | `rices list` | nomes em ordem determinística, um por linha | Biblioteca ausente ou vazia produz saída vazia. |
 | `rices read NAME` | bytes exatos da cópia, inclusive ao redirecionar | Falha se ausente. |
 
-Consultas não criam a biblioteca. Nenhum comando executa conteúdo ou interpreta nomes no shell. Ajuda com `--help`. Sucesso retorna 0, falha operacional 1 e sintaxe ou nome inválido 2. Diagnósticos em inglês vão para stderr.
+Consultas não criam a biblioteca. Cadastro, listagem e leitura não executam conteúdo. Os nomes são identificadores de armazenamento. Ajuda com `--help`. Sucesso retorna 0, falha operacional 1 e sintaxe ou nome inválido 2. Diagnósticos em inglês vão para stderr.
 
 Cada nome em NFC identifica um arquivo independente, sem extensão imposta. A caixa importa. Espaços internos e acentos são válidos. Recusam-se nomes vazios, espaços nas pontas, controles, barras, ponto e ponto duplo, hífen inicial e os verbos `add`, `list`, `read`, `update` e `remove`.
 
 A raiz de dados é `$XDG_DATA_HOME` absoluto ou, se ausente, vazio ou relativo, `$HOME/.local/share`. Sob ela, `rices/` e `rices/scripts/` usam 0700. Cada cadastro em `scripts/` usa 0600. Preservar permissões externas, impedir desvios por links, publicar apenas cópias completas e recusar colisões inclusive entre processos.
+
+## Segunda entrega aprovada
+
+O [pedido](../prompts/2026-12-29-segunda-entrega.md) aprova `rices NAME [ARG ...]` no Linux. A chamada explícita executa a cópia do cadastro com as mesmas credenciais, diretório de trabalho, ambiente, stdin, stdout, stderr e terminal. O Rices passa os argumentos posteriores ao nome diretamente na ordem recebida, incluindo vazios e `--help`. A ajuda do Rices continua disponível com `rices --help`. Os verbos reservados mantêm essa condição.
+
+O Rices examina os primeiros 4096 bytes. Um shebang começa com `#!` no primeiro byte e ocupa até 255 bytes na primeira linha, sem contar LF. A declaração deve indicar um caminho absoluto. Espaços e tabulações delimitam o caminho e são removidos das bordas da declaração. Todo o texto restante, se houver, é entregue como um único argumento opcional. Aspas e escapes ficam literais. CR, NUL e outros controles ASCII, exceto tabulação, invalidam a declaração. Assim, `#!/bin/bash -e` fornece um argumento ao Bash e `#!/usr/bin/env python3` fornece um nome para o `env` buscar no PATH. Para dividir vários argumentos com `env -S`, o próprio `env` instalado precisa oferecer essa opção.
+
+Sem shebang, a presença de um byte NUL no prefixo examinado identifica conteúdo binário e impede a execução. Para os demais arquivos sem shebang, o Rices usa `/bin/bash`, inclusive para um arquivo vazio. Esse critério verifica apenas uma amostra e deixa a gramática e a codificação a cargo do interpretador. Cadastro e leitura continuam aceitando bytes arbitrários.
+
+O armazenamento abre e valida o cadastro por descritor com as mesmas regras da leitura. O Rices chama `execv` com o caminho do interpretador, o argumento opcional, `/proc/self/fd/N` e os argumentos do usuário. A cópia continua em 0600. A execução herda um descritor de leitura da cópia que pode permanecer aberto nos descendentes. A referência aponta ao mesmo inode mesmo após renomear ou remover a entrada. A cópia permanece gravável pelo proprietário e a abertura por descritor não cria um instantâneo. O interpretador pode exibir o caminho em procfs, resolver o caminho físico ou aplicar suas próprias regras para importações, extensões e arquivos auxiliares. Um interpretador que feche o descritor antes de abrir o script pode falhar.
+
+O Rices retorna 1 e escreve em stderr se a preparação falhar, inclusive para shebang inválido, cadastro ausente ou inseguro, erro de leitura ou erro ao iniciar diretamente o interpretador. Nome ou sintaxe inválidos retornam 2. Um SIGINT tratado pelo Rices durante a preparação retorna 130. Após a substituição do processo, a saída, o estado e os sinais são do programa iniciado. Quando o interpretador direto é `env`, a resolução do programa delegado e seus diagnósticos ficam a cargo dele. GNU `env` usa 127 quando não encontra o programa, 126 quando o encontra mas não consegue iniciá-lo e 125 para falhas do próprio `env`. Terminação por sinal é apresentada conforme o chamador, por exemplo 130 pelo Bash para SIGINT.
 
 ## Revisão
 

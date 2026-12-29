@@ -118,7 +118,13 @@ def names() -> list[str]:
     return sorted(result)
 
 
-def read(name: str, output: BinaryIO) -> None:
+@contextmanager
+def open_script(name: str):
     name = normalize(name)
     with _library() as directory, _regular(name, directory=directory) as script:
+        yield script
+
+
+def read(name: str, output: BinaryIO) -> None:
+    with open_script(name) as script:
         shutil.copyfileobj(script, output)

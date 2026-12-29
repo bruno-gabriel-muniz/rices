@@ -1,6 +1,6 @@
 # Plano inicial do Rices
 
-O repositório começou vazio. O [pedido de Bruno](../prompts/2026-12-29-rices.md) define os resultados abaixo. Este plano incorpora as propostas do [planejamento complementar](../prompts/2026-12-29-planejamento.md). A [primeira entrega](../prompts/2026-12-29-primeira-entrega.md) está implementada e testada. Veja os [contratos vigentes](contracts.md).
+O repositório começou vazio. O [pedido de Bruno](../prompts/2026-12-29-rices.md) define os resultados abaixo. Este plano incorpora as propostas do [planejamento complementar](../prompts/2026-12-29-planejamento.md). A [primeira entrega](../prompts/2026-12-29-primeira-entrega.md) e a [segunda entrega](../prompts/2026-12-29-segunda-entrega.md) estão implementadas e testadas. Veja os [contratos vigentes](contracts.md).
 
 ## Interface solicitada
 
@@ -9,7 +9,7 @@ O repositório começou vazio. O [pedido de Bruno](../prompts/2026-12-29-rices.m
 | `rices add "meu projeto" "./entrar.sh"` | Guardar uma cópia independente do arquivo. |
 | `rices list` | Mostrar todos os nomes cadastrados. |
 | `rices read "meu projeto"` | Mostrar o conteúdo guardado sem executá-lo. |
-| `rices "meu projeto"` | Executar a cópia pelo nome. |
+| `rices "meu projeto" [ARG ...]` | Executar a cópia pelo nome e encaminhar argumentos. |
 | `rices update "meu projeto" "./novo.sh"` | Substituir a cópia de um cadastro existente. |
 | `rices remove "meu projeto"` | Identificar a cópia, avisar que a exclusão é irreversível e aguardar confirmação antes de apagar. |
 
@@ -19,7 +19,7 @@ A unidade de cadastro é um arquivo. Dependências, caminhos e auxiliares ficam 
 
 A etapa 1 usa Python 3.11+ e argparse no Linux. A interface e o armazenamento estão separados. Pytest e coverage são ferramentas de desenvolvimento. O empacotamento local usa pyproject.toml.
 
-As etapas 2 a 5 seguem propostas. Confirmar o interpretador dos scripts, a propagação de resultados, a integração opcional com Bash e a distribuição. Em Distrobox com HOME compartilhado, verificar visibilidade e execução no ambiente da chamada.
+A etapa 2 usa o shebang ou Bash padrão e substitui o processo da CLI pelo interpretador. As etapas 3 a 5 seguem propostas, incluindo a integração opcional com Bash e a distribuição. Em Distrobox com HOME compartilhado, verificar visibilidade e execução no ambiente da chamada.
 
 ## Entregas e testes
 
@@ -29,9 +29,9 @@ Usar HOME e XDG temporários, scripts sintéticos inofensivos e diretórios de t
 
 Começar com uma biblioteca vazia. Cadastrar dois nomes, incluindo um com espaço e acento. Conferir a lista completa em ordem e comparar a leitura byte a byte após editar, mover e apagar a origem. Usar um script que criaria um marcador e confirmar que ele nunca aparece. Testar duplicata com conteúdo diferente, arquivo ausente, nome inválido, link para fora e leitura de cadastro inexistente. Preservar os dados anteriores e verificar permissões.
 
-### 2. Executar pelo nome
+### 2. Executar pelo nome — concluída
 
-Para automações comuns, iniciar um processo filho no diretório de chamada. Após apagar a origem, chamar de outra pasta um script que lê stdin, imprime a entrada e o diretório em stdout, escreve um aviso em stderr e retorna 7. Conferir os canais e o código exato. Testar nome desconhecido e falha ao iniciar o interpretador. Nenhum dos dois deve disparar outro comando.
+Na [jornada da CLI](../../tests/test_execution_cli.py), apagar a origem e chamar a cópia de outra pasta. Conferir os argumentos, a leitura de stdin, o diretório e o ambiente em stdout, o aviso em stderr e o retorno 7. Cobrir a validação do cadastro e do shebang, falhas de intérprete e interrupção em terminal.
 
 ### 3. Atualizar e remover
 

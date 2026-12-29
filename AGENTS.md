@@ -152,7 +152,8 @@ Preserve confiança, configurações globais e trabalho local.
 Execute `python3 scripts/test-metrics.py` ao alterar a coleta. Para testes
 da CLI, isole HOME e XDG e use só scripts sintéticos. Nunca execute
 scripts pessoais nem altere a inicialização do shell. Cadastro, atualização
-e leitura não executam o conteúdo. Remoção exige confirmação explícita.
+e leitura não executam o conteúdo. Valide a execução explícita pela CLI
+com os canais e argumentos do chamador. Remoção exige confirmação explícita.
 
 ## Testing and Code Quality
 

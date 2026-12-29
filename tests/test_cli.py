@@ -88,7 +88,7 @@ def test_location_and_modes(xdg, monkeypatch, library, tmp_path):
 
 
 @pytest.mark.parametrize("args", [
-    (), ("unknown",), ("read",), ("list", "extra"), ("add", "x"),
+    (), ("",), ("../outside",), ("update",), ("remove",), ("read",), ("list", "extra"), ("add", "x"),
     ("read", "../outside"), ("add", "add", "file"), ("read", "-x"),
 ])
 def test_usage(args, library):

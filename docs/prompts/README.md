@@ -18,4 +18,4 @@ O [pedido de importação do kit 1.0](2026-12-29-importar.md) foi preservado int
 
 [Correção de HOME simbólico](2026-12-29-home.md) de 2026-12-29, pedido integral sem anexos ou cortes. Corrige a restrição de caminhos físicos em HOME observada em `5d91ef2`. Implementada e testada com publicação por O_TMPFILE preservada.
 
-[Segunda entrega funcional](2026-12-29-segunda-entrega.md), mensagem integral da conversa, sem anexos ou cortes. Aprova a execução explícita da cópia por nome e o encaminhamento de argumentos, resolvendo as propostas correspondentes da etapa 2. Implementação em andamento.
+[Segunda entrega funcional](2026-12-29-segunda-entrega.md), mensagem integral da conversa, sem anexos ou cortes. Aprova a execução explícita da cópia por nome e o encaminhamento de argumentos, resolvendo as propostas correspondentes da etapa 2. Pedido registrado em `2cae9b2`. Etapa implementada e testada conforme os [contratos](../development/contracts.md#segunda-entrega-aprovada).

@@ -1,8 +1,8 @@
 # Rices
 
-O Rices guarda cópias privadas de scripts no Linux. Você pode cadastrar um arquivo, listar os nomes e recuperar o conteúdo de qualquer diretório. A cópia continua disponível se você editar, mover ou apagar o original. Só o arquivo indicado é copiado.
+O Rices guarda cópias privadas de scripts no Linux. Você pode cadastrar um arquivo, listar os nomes, recuperar o conteúdo e executar a cópia pelo nome de qualquer diretório. A cópia continua disponível se você editar, mover ou apagar o original. Só o arquivo indicado é copiado.
 
-**Primeira entrega de desenvolvimento.** Os comandos não executam scripts. Execução, atualização, remoção e integração com o Bash ficam para etapas futuras.
+**Segunda entrega de desenvolvimento.** A execução ocorre ao chamar explicitamente um cadastro pelo nome. Atualização, remoção e integração persistente com Bash ficam para etapas futuras.
 
 ## Preparar o ambiente
 
@@ -38,7 +38,42 @@ A lista mostra `meu projeto`. O cadastro e a comparação bem-sucedidos ficam em
 
 Sem as variáveis do exemplo, os arquivos ficam em `$XDG_DATA_HOME/rices/scripts/` quando XDG_DATA_HOME é absoluto. Se estiver ausente, vazio ou relativo, vale `$HOME/.local/share/rices/scripts/`. No local padrão, o caminho de `HOME` pode conter links simbólicos. A partir de `.local`, use diretórios sem links. Se definir `XDG_DATA_HOME` absoluto, use um caminho sem links em toda a hierarquia.
 
-Nomes distinguem maiúsculas e minúsculas e aceitam espaços internos e acentos. Formas equivalentes em Unicode NFC colidem. Se o nome já existir, consulte `rices list` e escolha outro. Para erros de acesso, confira a origem, o proprietário e os modos da biblioteca. Consulte os [limites de nomes e armazenamento](docs/development/contracts.md). Use `--help` também em cada comando. O código de saída é 0 em sucesso, 1 para falha operacional e 2 para uso inválido.
+Nomes distinguem maiúsculas e minúsculas e aceitam espaços internos e acentos. Formas equivalentes em Unicode NFC colidem. Se o nome já existir, consulte `rices list` e escolha outro. Para erros de acesso, confira a origem, o proprietário e os modos da biblioteca. Consulte os [limites de nomes e armazenamento](docs/development/contracts.md). Consulte a ajuda de gerenciamento com `rices --help`, `rices add --help`, `rices list --help` ou `rices read --help`. O código de saída é 0 em sucesso, 1 para falha operacional e 2 para uso inválido.
+
+## Executar um cadastro
+
+Em Bash, com o ambiente virtual ativo, crie e execute dois exemplos em uma biblioteca temporária.
+
+```bash
+(
+    set -e
+    pasta=$(mktemp -d)
+    cd "$pasta"
+    export HOME="$pasta" XDG_DATA_HOME="$pasta/dados"
+
+    cat > ola.sh <<'SCRIPT'
+#!/bin/bash
+printf 'Olá, %s!\n' "$1"
+SCRIPT
+
+    cat > argumentos.py <<'SCRIPT'
+#!/usr/bin/env python3
+import sys
+print(sys.argv[1:])
+SCRIPT
+
+    rices add "olá em Bash" ola.sh
+    rices add argumentos argumentos.py
+    rices "olá em Bash" Bruno
+    rices argumentos "pasta com espaços" "" --help --option=value
+)
+```
+
+A chamada em Bash imprime `Olá, Bruno!`. A chamada em Python imprime `['pasta com espaços', '', '--help', '--option=value']`. Cada argumento depois do nome chega ao script na ordem original. Use as aspas do seu shell para preservar espaços e caracteres especiais. `rices --help` abre a ajuda do Rices e `rices argumentos --help` encaminha a opção para o script.
+
+O interpretador vem do shebang. Para texto sem shebang o Rices usa `/bin/bash`. A chamada ocorre no seu diretório atual, com seu ambiente e os mesmos canais de entrada, saída e erro. O Rices devolve o estado de saída do programa iniciado, inclusive se o script retornar 1 ou 2. Antes de iniciar o interpretador, usa 1 para falhas operacionais, como cadastro ausente ou interpretador inacessível, e 2 para nome ou sintaxe inválidos. Quando o shebang delega a seleção ao `env`, este costuma retornar 127 para um programa ausente e 126 quando o encontra mas não consegue iniciá-lo. Veja os [detalhes e limites de execução](docs/development/contracts.md#segunda-entrega-aprovada).
+
+Scripts rodam com seus privilégios e podem modificar arquivos e acessar recursos disponíveis no ambiente. Inspecione a cópia com `rices read NOME` quando precisar verificar seu conteúdo. Alterações de diretório e de variáveis dentro do script ficam no processo executado e em seus descendentes. A integração persistente com o Bash que iniciou o Rices pertence à etapa 4.
 
 ## Desenvolvimento
 
