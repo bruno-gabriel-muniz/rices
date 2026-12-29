@@ -10,4 +10,4 @@ Textos de referência histórica. Consulte o plano vigente para distinguir requi
 > Utilize ~/Downloads/Rices-Planejamento.md como
 > referência complementar para o planejamento.
 
-[Pedido original](2026-12-29-rices.md) de adoção do Método Codex com perfil misto e planejamento da CLI. Registro inicial em andamento. Desenvolvimento funcional reservado para sessões futuras.
+[Pedido original](2026-12-29-rices.md) de adoção do Método Codex com perfil misto e planejamento da CLI. Pedido registrado em `f0fac1a`. A proposta complementar Rices-Planejamento.md foi sintetizada no [plano de entregas](../development/roadmap.md). Desenvolvimento funcional reservado para sessões futuras.
