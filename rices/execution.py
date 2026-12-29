@@ -15,7 +15,7 @@ def run(name: str, arguments: list[str]) -> NoReturn:
 
 def run_selected(selected: storage.Selection, arguments: list[str]) -> NoReturn:
     if selected.mode != "exec":
-        raise OSError("shell integration required for persistent scripts")
+        raise OSError("shell integration required. Run: source <(rices --init bash)")
     script = selected.script
     command = interpreter_for(script.read(4096))
     script.seek(0)

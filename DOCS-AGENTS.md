@@ -7,7 +7,7 @@ Leia apenas a linha da tarefa e o AGENTS.md mais próximo dos arquivos afetados.
 | Coordenar e retomar | [AGENTS.md](AGENTS.md) | Estado do Git, checkpoint e próxima ação |
 | Alterar uma fronteira pública | [Contratos](docs/development/contracts.md) | Compatibilidade, regressão e aprovação |
 | Mudar uma interação | [Interfaces](docs/development/interfaces.md) | Jornada, falhas e cancelamento |
-| Evoluir a quarta entrega | [Arquitetura Bash aprovada](docs/development/bash.md) | [Ensaios isolados](docs/development/bash-experiments.md) e [limites implementados](docs/development/contracts.md#quarta-entrega-parcial) |
+| Validar integração Bash | [Arquitetura Bash aprovada](docs/development/bash.md) | [Ensaios isolados](docs/development/bash-experiments.md) e [limites implementados](docs/development/contracts.md#quarta-entrega-aprovada) |
 | Avaliar consumo | [Métricas](docs/development/metrics.md) | python3 scripts/test-metrics.py |
 | Localizar um pedido | [Histórico](docs/prompts/README.md) | Conferir o pedido no commit |
 | Escrever para pessoas | [Documentação](docs/development/writing.md) | Comandos, links e rótulos |
@@ -23,6 +23,8 @@ python -m coverage run -m pytest -q
 python -m coverage combine
 python -m coverage report -m --precision=2
 ```
+
+O [despacho](rices/bash.py) entrega a seleção à [função](rices/integration.bash) incluída no pacote. Use `.venv/bin/python -m pytest tests/test_dispatch.py tests/test_bash.py`, `bash -n rices/integration.bash` e ShellCheck quando disponível. A cobertura Python mede o produtor. Os testes com Bash verificam o consumidor por comportamento.
 
 ## Escopo atual
 

@@ -24,3 +24,6 @@ patch = ["subprocess", "execv"]
 
 [project.scripts]
 rices = "rices.__main__:main"
+
+[tool.setuptools.package-data]
+rices = ["integration.bash"]

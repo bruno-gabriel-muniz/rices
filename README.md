@@ -2,7 +2,7 @@
 
 O Rices guarda cópias privadas de scripts no Linux. Você pode cadastrar um arquivo, listar os nomes, recuperar o conteúdo e executar cópias convencionais pelo nome de qualquer diretório. A cópia continua disponível se você editar, mover ou apagar o original. Só o arquivo indicado é copiado.
 
-**Quarta entrega em desenvolvimento.** Você pode gerenciar cópias convencionais (`exec`) e persistentes (`shell`) e atualizar ambas. A remoção exige confirmação explícita. A integração persistente com Bash fica para uma etapa futura.
+**Quarta entrega em desenvolvimento.** Você pode gerenciar cópias convencionais (`exec`) e persistentes (`shell`) e atualizar ambas. A remoção exige confirmação explícita. Carregue a integração opcional com `source <(rices --init bash)` em um Bash limpo com o executável confiável no PATH.
 
 ## Preparar o ambiente
 
@@ -60,9 +60,9 @@ Com a venv ativa, use esta biblioteca descartável para comparar os modos.
 )
 ```
 
-Os cadastros ficam em silêncio. A lista imprime `exec` e `init` na primeira linha, `shell` e `projeto` na segunda, com uma tabulação entre os campos. A ordem é a mesma de `rices list`, que mostra só os nomes. A leitura imprime `export PROJETO=demo` sem alterar o ambiente. **A execução persistente ainda está indisponível.** Uma chamada como `rices projeto` nesse exemplo retorna 1 e avisa em stderr que falta integração. Nenhum arquivo de inicialização é alterado.
+Os cadastros ficam em silêncio. A lista imprime `exec` e `init` na primeira linha, `shell` e `projeto` na segunda, com uma tabulação entre os campos. A ordem é a mesma de `rices list`, que mostra só os nomes. A leitura imprime `export PROJETO=demo` sem alterar o ambiente. Sem carregar a função, uma chamada como `rices projeto` nesse exemplo retorna 1 e avisa em stderr que falta integração. Nenhum arquivo de inicialização é alterado.
 
-Use `--shell` apenas para conteúdo confiável que pretende carregar no próprio Bash no futuro. Sem shebang você declara que o conteúdo serve para Bash. Com shebang, use `#!/bin/bash`, `#!/usr/bin/bash` ou `#!/usr/bin/env bash` sem opções. Qualquer byte NUL invalida a cópia persistente. A validação não verifica sintaxe nem segurança.
+Use `--shell` apenas para conteúdo confiável que pretende carregar no próprio Bash. A função usa `source` e concede ao script os privilégios da sua sessão. O script pode mudar o ambiente ou encerrar o Bash. Para desativar a integração use `unset -f rices __rices_v1_run __rices_v1_kind __rices_v1_temp`. Sem shebang você declara que o conteúdo serve para Bash. Com shebang, use `#!/bin/bash`, `#!/usr/bin/bash` ou `#!/usr/bin/env bash` sem opções. Qualquer byte NUL invalida a cópia persistente. A validação não verifica sintaxe nem segurança.
 
 `update` preserva o modo. Uma cópia persistente inválida deixa a anterior intacta. Para mudar de modo, guarde a origem, confirme a remoção e cadastre novamente. Nesse intervalo outro processo pode ocupar o nome.
 

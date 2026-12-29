@@ -1,5 +1,6 @@
 """Interpreter declaration and persistent script policy."""
 
+from collections.abc import Iterator
 from typing import BinaryIO
 
 
@@ -23,6 +24,12 @@ def interpreter_for(prefix: bytes) -> list[bytes]:
 
 
 def validate_shell(script: BinaryIO) -> None:
+    for _ in shell_blocks(script):
+        pass
+
+
+def shell_blocks(script: BinaryIO) -> Iterator[bytes]:
+    """Yield the exact blocks checked, including the shebang prefix."""
     prefix = script.read(4096)
     if prefix.startswith(b"#!") and interpreter_for(prefix) not in (
         [b"/bin/bash"], [b"/usr/bin/bash"], [b"/usr/bin/env", b"bash"],
@@ -32,4 +39,5 @@ def validate_shell(script: BinaryIO) -> None:
     while block:
         if b"\0" in block:
             raise OSError("shell scripts cannot contain NUL bytes")
+        yield block
         block = script.read(65536)

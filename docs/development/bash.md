@@ -1,6 +1,16 @@
 # Quarta entrega · Integração voluntária com Bash
 
-**Arquitetura v1 de 2026-12-29, aprovada no [pedido dos incrementos 1 e 2](../prompts/2026-12-29-modos.md).** O texto de projeto abaixo registra o desenho de `8366300`, baseado em `2edc2e2` e nos [ensaios](bash-experiments.md). Consulte os [contratos](contracts.md) para o comportamento entregue. A função Bash e o transporte continuam pendentes. Detalhes como descritores, utilitários e cabeçalho ainda admitem ajustes. A mensagem com instrução de ativação só se aplica ao futuro integrado.
+**Arquitetura v1 de 2026-12-29, aprovada no [pedido dos incrementos 1 e 2](../prompts/2026-12-29-modos.md).** O texto de projeto abaixo registra o desenho de `8366300`, baseado em `2edc2e2` e nos [ensaios](bash-experiments.md). Consulte os [contratos](contracts.md) para o comportamento entregue. O [pedido final](../prompts/2026-12-29-integracao.md) autorizou função e transporte. A seção a seguir distingue a implementação dos trechos de projeto originais.
+
+## Implementação v1
+
+A [integração estática](../../rices/integration.bash) compara as funções existentes com as definições em subshell para aceitar recarga sem substituir funções alheias. A auxiliar de instalação é removida. A variável do temporário vive em substituição de comando e a leitora do cabeçalho acaba antes do corpo. A leitura limitada em duas partes usa NUL como delimitador para rejeitar NUL no cabeçalho. Os testes literais continuam sensíveis à caixa com nocasematch.
+
+No Bash 5.3.15, `f {fd}</dev/null` com `f() { echo "$fd"; }` conservou 10 aberto ao retornar. Com varredir_close fechou o novo 11. A alocação dinâmica evitaria ocupar números do chamador, mas exigiria comunicar o número, gerenciar a variável e o fechamento sem depender dessa opção. Mantivemos 8 e 9. A chamada com `9<&-` delimita a restauração e permite tratar a falha de `exec 9<"$1"` dentro dela sem colocar o source em condição que suprima errexit. Uma falha de unlink motiva nova tentativa antes da recusa. Falha persistente pode deixar um arquivo vazio.
+
+O [produtor](../../rices/bash.py) exige 8 aberto só para escrita com append. Escreve sem buffer, recusa escrita curta, confere o tamanho final contra a versão aberta mais o cabeçalho e exige fechamento. A seleção é única. A leitura em blocos valida antes de entregar cada bloco. A barreira é o sucesso do processo inteiro. Veja [falhas de transporte](../../tests/test_dispatch.py) e [testes de terminal](../../tests/test_bash.py).
+
+## Projeto original
 
 ## Problema e recomendação
 

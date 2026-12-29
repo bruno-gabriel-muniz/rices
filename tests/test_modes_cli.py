@@ -56,7 +56,7 @@ def test_installed_modes(library):
     assert invoke("list", "--long").stdout == detailed
     assert invoke("init", "--shell", "--long", "").stdout == b"--shell\n--long\n\n"
     error = invoke("café quente", "--help", code=1).stderr
-    assert b"shell integration required" in error and b"--init" not in error
+    assert b"shell integration required" in error and b"source <(rices --init bash)" in error
     invoke("update", "café quente", source, code=1)
     assert invoke("read", "café quente").stdout == body
     source.write_bytes(b"touch ran")
@@ -75,7 +75,8 @@ def test_installed_modes(library):
 
 @pytest.mark.parametrize("args", [
     ("add", "--she", "x", "file"), ("list", "--lo"), ("add", "--shell", "x"),
-    ("update", "--shell", "x", "file"), ("--init", "bash"),
+    ("update", "--shell", "x", "file"), ("--init", "fish"), ("--init", "bash", "x"),
+    ("--ini", "bash"), ("--init",), ("--_bash-v1", "add"), ("--_bash-v2", "x"),
 ])
 def test_options_are_exact(args, library):
     invoke(*args, code=2)

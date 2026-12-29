@@ -41,7 +41,7 @@ A confirmação mantém aberto o descritor da versão apresentada e libera o blo
 
 Alterações externas feitas diretamente na biblioteca podem ignorar o bloqueio, inclusive entre a validação e a operação no diretório. Uma escrita externa no mesmo inode pode afetar descritores abertos. As regras de integridade reduzem a exposição a entradas inseguras, mas a biblioteca deve permanecer sob controle do proprietário.
 
-## Quarta entrega parcial
+## Quarta entrega aprovada
 
 O [pedido](../prompts/2026-12-29-modos.md) aprova a [arquitetura v1](bash.md). O primeiro incremento mantém os arquivos convencionais em `scripts/` (modo `exec`) e reconhece a irmã dedicada `shell/` (modo `shell`). Mesma raiz, dono, 0700 nos diretórios, 0600 e um link por arquivo. Sem migração. Só criar a irmã para cadastro persistente. Consultas aceitam ausência de ambas ou só de `shell/`. A presença de `shell/` sem a âncora `scripts/` exige inspeção.
 
@@ -56,19 +56,21 @@ O segundo incremento acrescenta as formas abaixo. Sucesso de gerenciamento retor
 | `rices read NAME` | Bytes exatos em ambos os modos. |
 | `rices update NAME FILE` | Preserva o modo e valida o conteúdo novo conforme o destino. |
 | `rices remove NAME` | Mesma confirmação por stdin e revalidação da terceira entrega. A conversão requer remover e cadastrar novamente, sem reserva de nome. |
-| `rices NAME [ARG ...]` | Em `exec`, mantém a segunda entrega. Em `shell`, retorna 1 com stdout vazio e diagnóstico em inglês em stderr, sem iniciar interpretador. |
+| `rices NAME [ARG ...]` | Em `exec`, mantém a segunda entrega. Em `shell` sem integração, retorna 1 com stdout vazio e orientação de ativação em stderr. Com a função, carrega a versão selecionada no próprio Bash e devolve seu estado. |
 
 Para `shell`, aceitar vazio ou corpo sem shebang sob declaração do autor. Se começar com `#!`, aplicar a gramática e o limite de 255 bytes da segunda entrega. Admitir apenas `/bin/bash` ou `/usr/bin/bash` sem argumento, ou `/usr/bin/env` com argumento literal `bash`. Recusar NUL em qualquer posição. A validação não interpreta sintaxe. Conteúdo externo incompatível em cadastro estruturalmente válido ainda permite leitura, reparo e remoção.
 
-Escritores antigos podem duplicar nomes porque desconhecem a irmã. Consulte a [recuperação](../../README.md#guardar-e-consultar). A integração voluntária via `rices --init bash`, o arquivo privado desvinculado e a validação integral antes de `source` estão aprovados para etapa posterior, sem `eval` nem mudanças automáticas na inicialização.
+Escritores antigos podem duplicar nomes porque desconhecem a irmã. Consulte a [recuperação](../../README.md#guardar-e-consultar).
+
+O [pedido final](../prompts/2026-12-29-integracao.md) autoriza `rices --init bash`. Sucesso emite exclusivamente a integração estática em stdout e retorna 0. Outro alvo ou argumentos extras retornam 2. O nome `init` continua disponível. Nenhum arquivo pessoal é configurado. A função encaminha opções e verbos administrativos diretamente, inclusive sem argumentos. Para nomes usa o [protocolo privado](bash.md#protocolo-python-e-bash-v1) em primeiro plano. Falhas de preparação impedem o carregamento. Depois do início do corpo valem os efeitos e sinais do próprio Bash.
 
 Se `shell/` desaparecer entre a criação e a abertura ou for substituído durante a preparação, o cadastro persistente falha com diagnóstico de mudança no armazenamento. Para testar a diferença entre ausência normal e falha de escrita, [test_storage.py](../../tests/test_storage.py) intercala remoção após mkdir e troca após a cópia. Uma falha de publicação deve preservar o erro inicial e qualquer link temporário alheio.
 
 ### Fronteiras internas para o despacho
 
 - `storage.select(name)` fornece uma `Selection` no contexto. Consumir `name`, `mode`, `version` e o fluxo binário `script` dentro dele, já sem trava. Os descritores de diretório servem à revalidação interna em `_current`.
-- `execution.run_selected(selected, arguments)` recebe essa mesma seleção. Só aceita `exec`. Uma futura função de despacho deverá reutilizar a abertura e manter a recusa sem integração.
-- `content.interpreter_for(prefix)` aplica a gramática convencional. `content.validate_shell(script)` lê a partir do início até EOF na cópia preparada. A etapa futura ainda precisará validar o fluxo efetivamente entregue antes de qualquer carregamento.
+- `execution.run_selected(selected, arguments)` recebe essa mesma seleção. Só aceita `exec`. `bash.dispatch` fecha o controle e reutiliza a abertura. A rota sem integração mantém a recusa de persistentes.
+- `content.interpreter_for(prefix)` aplica a gramática convencional. `content.validate_shell(script)` lê a partir do início até EOF na cópia preparada. Ambos os caminhos de validação persistente usam `content.shell_blocks`. No despacho, só esses blocos seguem para o transporte, com conferência de tamanho e fechamento antes do sucesso.
 
 ## Revisão
 

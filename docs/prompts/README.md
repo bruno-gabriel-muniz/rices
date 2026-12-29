@@ -24,6 +24,6 @@ O [pedido de importação do kit 1.0](2026-12-29-importar.md) foi preservado int
 
 [Planejamento da quarta entrega](2026-12-29-bash.md) de 2026-12-29, pedido integral da conversa, sem anexos ou cortes. Pedido em `ab77433` e [ensaios isolados](../development/bash-experiments.md) em `4bf2ed4`. Planejamento documentado na [proposta v1](../development/bash.md) em `8366300`. A aprovação posterior está no pedido seguinte.
 
-[Modos da quarta entrega](2026-12-29-modos.md) de 2026-12-29, pedido integral da conversa sem cortes ou anexos. Aprova a arquitetura v1 e autoriza somente seleção unificada, gerenciamento e recusa segura. Pedido em `1a7d0f5`. Seleção e armazenamento em `0d2154d`. Gerenciamento e recusa em `c09277d` conforme os [contratos](../development/contracts.md#quarta-entrega-parcial). Transporte e função Bash ficam para outro pedido.
+[Modos da quarta entrega](2026-12-29-modos.md) de 2026-12-29, pedido integral da conversa sem cortes ou anexos. Aprova a arquitetura v1 e autoriza somente seleção unificada, gerenciamento e recusa segura. Pedido em `1a7d0f5`. Seleção e armazenamento em `0d2154d`. Gerenciamento e recusa em `c09277d` conforme os [contratos](../development/contracts.md#quarta-entrega-aprovada). O pedido seguinte autoriza transporte e função Bash.
 
-[Integração Bash v1](2026-12-29-integracao.md) de 2026-12-29, pedido integral da conversa, sem anexos ou cortes. Autoriza os incrementos 3 e 4 sobre `5d579e1`, em andamento.
+[Integração Bash v1](2026-12-29-integracao.md) de 2026-12-29, pedido integral da conversa, sem anexos ou cortes. Autoriza os incrementos 3 e 4 sobre `5d579e1`. Pedido em `421d705`. Despacho e função implementados. Jornada final em andamento.
