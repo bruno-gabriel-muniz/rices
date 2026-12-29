@@ -283,3 +283,11 @@ finally:
     result = run('PATH="$PWD:$PATH"; rices demo')
     assert result.returncode == 1 and result.stderr
     assert not Path("ran").exists()
+
+
+def test_missing_venv_leaves_earlier_changes():
+    Path("project").mkdir()
+    register(b'cd project || return 1\nsource env/bin/activate || return 7\nexport BAD=yes')
+    result = run('rices demo; echo "$?" "$PWD" "${VIRTUAL_ENV-unset}" "${BAD-unset}"')
+    assert b"env/bin/activate" in result.stderr
+    assert result.stdout.decode() == f"7 {Path.cwd()}/project unset unset\n"

@@ -2,7 +2,7 @@
 
 O Rices guarda cópias privadas de scripts no Linux. Você pode cadastrar um arquivo, listar os nomes, recuperar o conteúdo e executar cópias convencionais pelo nome de qualquer diretório. A cópia continua disponível se você editar, mover ou apagar o original. Só o arquivo indicado é copiado.
 
-**Quarta entrega em desenvolvimento.** Você pode gerenciar cópias convencionais (`exec`) e persistentes (`shell`) e atualizar ambas. A remoção exige confirmação explícita. Carregue a integração opcional com `source <(rices --init bash)` em um Bash limpo com o executável confiável no PATH.
+**Integração Bash v1 disponível.** Você pode gerenciar cópias convencionais (`exec`) e persistentes (`shell`) e atualizar ambas. A remoção exige confirmação explícita. Carregue a integração opcional com `source <(rices --init bash)` em um Bash limpo com o executável confiável no PATH.
 
 ## Preparar o ambiente
 
@@ -62,9 +62,48 @@ Com a venv ativa, use esta biblioteca descartável para comparar os modos.
 
 Os cadastros ficam em silêncio. A lista imprime `exec` e `init` na primeira linha, `shell` e `projeto` na segunda, com uma tabulação entre os campos. A ordem é a mesma de `rices list`, que mostra só os nomes. A leitura imprime `export PROJETO=demo` sem alterar o ambiente. Sem carregar a função, uma chamada como `rices projeto` nesse exemplo retorna 1 e avisa em stderr que falta integração. Nenhum arquivo de inicialização é alterado.
 
-Use `--shell` apenas para conteúdo confiável que pretende carregar no próprio Bash. A função usa `source` e concede ao script os privilégios da sua sessão. O script pode mudar o ambiente ou encerrar o Bash. Para desativar a integração use `unset -f rices __rices_v1_run __rices_v1_kind __rices_v1_temp`. Sem shebang você declara que o conteúdo serve para Bash. Com shebang, use `#!/bin/bash`, `#!/usr/bin/bash` ou `#!/usr/bin/env bash` sem opções. Qualquer byte NUL invalida a cópia persistente. A validação não verifica sintaxe nem segurança.
+Use `--shell` apenas para conteúdo confiável que pretende carregar no próprio Bash. A função usa `source` e concede ao script os privilégios da sua sessão. O script pode mudar o ambiente ou encerrar o Bash. Sem shebang você declara que o conteúdo serve para Bash. Com shebang, use `#!/bin/bash`, `#!/usr/bin/bash` ou `#!/usr/bin/env bash` sem opções. Qualquer byte NUL invalida a cópia persistente. A validação não verifica sintaxe nem segurança.
 
 `update` preserva o modo. Uma cópia persistente inválida deixa a anterior intacta. Para mudar de modo, guarde a origem, confirme a remoção e cadastre novamente. Nesse intervalo outro processo pode ocupar o nome.
+
+## Entrar em um projeto no Bash atual
+
+Confira `command -v rices` e use um executável de confiança. Para ativar só nesta sessão, rode `source <(rices --init bash)` e confira se `type -t rices` imprime `function`. A substituição de processos pode esconder uma falha do gerador. Em caso de conflito com funções ou alias, use um Bash limpo. Você pode repetir o carregamento. O Rices não edita arquivos de inicialização.
+
+Para experimentar, abra `bash --noprofile --norc` com o executável instalado no PATH. Execute o bloco nessa mesma sessão. Ele cria uma biblioteca e um projeto temporários com uma venv real.
+
+```bash
+pasta=$(mktemp -d) || exit 1
+export XDG_DATA_HOME="$pasta/data"
+cd "$pasta" || exit 1
+mkdir JokerTask
+python3 -m venv --without-pip JokerTask/env
+export JOKER_DIR="$pasta/JokerTask"
+cat > jokertask.sh <<'SCRIPT'
+cd "$JOKER_DIR" || return 1
+source env/bin/activate || return 1
+export JOKER_ATIVO=sim
+onde() { printf '%s\n' "$PWD"; }
+SCRIPT
+source <(rices --init bash)
+type -t rices
+rices add --shell jokertask ./jokertask.sh
+rices jokertask
+onde
+printf '%s\n' "$VIRTUAL_ENV" "$JOKER_ATIVO"
+command -v python
+```
+
+Confira, em ordem, `function`, o caminho de JokerTask, o de JokerTask/env, `sim` e o de JokerTask/env/bin/python. O script depende de JOKER_DIR e do arquivo de ativação, que ficam fora da cópia. Para um projeto permanente, adapte o caminho e revise o conteúdo antes do cadastro.
+
+Use `deactivate` para sair da venv. Para desativar a integração, execute `unset -f rices __rices_v1_run __rices_v1_kind __rices_v1_temp` ou encerre esse Bash. Desativar a integração mantém os cadastros e os efeitos do script, inclusive o diretório atual. Confira o caminho em `$pasta` antes de excluir a pasta de demonstração.
+
+### Limites da integração
+
+- Um cadastro `exec` roda em outro processo. Com a função, um cadastro `shell` roda no Bash da chamada. Chame diretamente para manter os efeitos. Pipelines, subshells, substituições e segundo plano podem isolá-los. Use `return` para devolver um estado. `exit` pode fechar sua sessão.
+- O script pode mudar opções, funções, traps e PATH, inclusive qual executável será usado depois. Valem as regras de escopo de funções do Bash para `local`, `declare` e posicionais. As opções `set -e` e `set -u` podem encerrar a sessão. Uma falha após o início do script pode deixar mudanças parciais.
+- Testado em Bash 5.3.15 no Linux. Cada chamada integrada por nome precisa de /proc, /tmp confiável com sticky bit, espaço para o transporte, /usr/bin/mktemp e /usr/bin/unlink. Se faltar algum recurso, use `command rices NAME` para um cadastro convencional. Gerenciamento e ajuda dispensam o transporte.
+- Os descritores 8 e 9 do chamador são restaurados no retorno normal ou com erro. O filho convencional perde acesso aos números originais. Durante o `source`, 9 expõe a cópia temporária já desvinculada e pode ser herdado por descendentes, adiando sua liberação. Um comentário inicial desloca a numeração de linhas em uma. Interrupção antes da desvinculação pode deixar um arquivo privado vazio. Consulte a [arquitetura](docs/development/bash.md) para os limites da validação.
 
 ## Executar um cadastro
 

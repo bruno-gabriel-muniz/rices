@@ -19,7 +19,7 @@ A unidade de cadastro é um arquivo. Dependências, caminhos e auxiliares ficam 
 
 A etapa 1 usa Python 3.11+ e argparse no Linux. A interface e o armazenamento estão separados. Pytest e coverage são ferramentas de desenvolvimento. O empacotamento local usa pyproject.toml.
 
-A etapa 2 usa o shebang ou Bash padrão e substitui o processo da CLI pelo interpretador. A etapa 3 publica atualizações por substituição atômica e valida a versão antes da remoção confirmada. A etapa 4 está parcialmente implementada. A distribuição permanece proposta. Em Distrobox com HOME compartilhado, verificar visibilidade e execução no ambiente da chamada.
+A etapa 2 usa o shebang ou Bash padrão e substitui o processo da CLI pelo interpretador. A etapa 3 publica atualizações por substituição atômica e valida a versão antes da remoção confirmada. A etapa 4 integra Bash de forma voluntária. A distribuição permanece proposta. Em Distrobox com HOME compartilhado, verificar visibilidade e execução no ambiente da chamada.
 
 ## Entregas e testes
 
@@ -39,13 +39,11 @@ Ler a nova origem antes da troca. Gravar em arquivo temporário no mesmo sistema
 
 Conferir o aviso e o nome antes da confirmação. Enter, recusa, interrupção e fim da entrada devem conservar a cópia. Aceitar apenas `y` e `yes` como confirmação. Após confirmar, verificar que só o cadastro escolhido desapareceu da lista e que o original continua intacto. A [jornada pela CLI instalada](../../tests/test_remove_cli.py) cobre as seis chamadas e os conflitos durante atualização, confirmação e execução.
 
-### 4. Entrar em um projeto no Bash atual — incrementos 1 a 3 concluídos
+### 4. Entrar em um projeto no Bash atual — concluída
 
 O [pedido de implementação](../prompts/2026-12-29-modos.md) aprova a [arquitetura v1](bash.md). A biblioteca seleciona os dois modos sem migração. A [jornada instalada](../../tests/test_modes_cli.py) cobre `add --shell`, `list --long`, leitura, atualização, remoção e recusa de execução persistente. A chamada convencional continua disponível.
 
-O incremento 3 reúne despacho e função voluntária. O [pedido final](../prompts/2026-12-29-integracao.md) também autoriza a jornada integrada e a documentação de ativação no incremento 4.
-
-Os [ensaios isolados](bash-experiments.md) verificaram o caso JokerTask com venv sintética e demonstraram o risco de carregar um fluxo cujo produtor falha. Quando houver integração, repetir no mesmo Bash com a CLI instalada, conferir PWD, VIRTUAL_ENV e a resolução de Python, comparar com execução convencional e testar integração ausente, ativação falha, interrupções e trocas concorrentes.
+O [pedido final](../prompts/2026-12-29-integracao.md) completa despacho e ativação. A [jornada com venv](../../tests/test_project.py) confirma o diretório, a resolução do Python, a função, a exportação e a desativação no mesmo Bash. Os [ensaios](bash-experiments.md) e [testes de transporte](../../tests/test_dispatch.py) cobrem entrega parcial e mudanças após seleção. A validação em Distrobox com HOME compartilhado continua pendente.
 
 ### 5. Instalar e documentar
 

@@ -24,9 +24,11 @@ python -m coverage combine
 python -m coverage report -m --precision=2
 ```
 
-O [despacho](rices/bash.py) entrega a seleção à [função](rices/integration.bash) incluída no pacote. Use `.venv/bin/python -m pytest tests/test_dispatch.py tests/test_bash.py`, `bash -n rices/integration.bash` e ShellCheck quando disponível. A cobertura Python mede o produtor. Os testes com Bash verificam o consumidor por comportamento.
+O [despacho](rices/bash.py) entrega a seleção à [função](rices/integration.bash) incluída no pacote. Use `.venv/bin/python -m pytest tests/test_dispatch.py tests/test_bash.py tests/test_project.py`, `bash -n rices/integration.bash` e ShellCheck quando disponível. A cobertura Python mede o produtor. Os testes com Bash verificam o consumidor por comportamento.
 
 ## Escopo atual
+
+A [jornada com projeto](tests/test_project.py) usa a entrada instalada ao lado do Python da suíte. Veja [reprodução e desempenho](docs/development/bash-experiments.md#verificação-da-entrega).
 
 O [plano](docs/development/roadmap.md) separa requisitos das opções técnicas. O armazenamento em [rices/storage.py](rices/storage.py) implementa a biblioteca privada e fornece a seleção única em `select`. [content.py](rices/content.py) compartilha a interpretação do shebang e valida a cópia persistente. Consulte o [contrato de concorrência](docs/development/contracts.md#terceira-entrega-aprovada) antes de alterar publicação ou remoção. Teste com `.venv/bin/python -m pytest tests/test_storage.py`.
 

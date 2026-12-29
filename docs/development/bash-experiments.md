@@ -53,3 +53,46 @@ Na primeira rodada, a injeção de troca tentou remover a entrada antiga de novo
 Em árvore temporária, criar duas pastas privadas. Para cada um de 32 nomes, iniciar via `fork` dois escritores, um por pasta. Cada filho abre separadamente `scripts/`, adquire `flock(LOCK_EX)`, verifica ausência nas duas pastas e cria exclusivamente no seu destino se livre. Esperar ambos e contar entradas por nome. Em 32 de 32 pares ambos terminaram normalmente e sobrou um registro por nome. O teste cobre exclusão cooperativa nessa sequência, sem simular publicação por link, versões antigas ou queda de energia.
 
 No mesmo ambiente, `os.setxattr` e `os.getxattr` em descritor de `TemporaryFile` devolveram o valor `shell` para `user.rices.mode`. Isso confirma viabilidade local. Preservação em backups, outros volumes e falhas de metadados continuam questões de projeto.
+
+## Verificação da entrega
+
+Em 2026-12-29, Linux, Bash 5.3.15 e Python 3.15.3, produção em `a4c58c6`. A referência anterior em `5d579e1` registrava 160 testes, 99,54% de cobertura combinada Python e 393 linhas funcionais. Com os testes finais da jornada, 215 testes passaram e a cobertura Python foi 395/396 instruções e 115/116 ramos, 99,61% combinados. A [função](../../rices/integration.bash) foi validada com bash -n e por comportamento, inclusive Ctrl+C em pseudoterminal durante preparação, execução convencional e source. ShellCheck não estava disponível. A contagem de linhas não vazias sem comentários de linha passou a 459 em Python e 66 em Bash.
+
+A [jornada](../../tests/test_project.py) foi exercitada com a CLI editável e com uma instalação local descartável fora do checkout. Para repetir a segunda, copie pyproject.toml e rices/ para uma pasta isolada, crie uma venv vazia com `python3 -m venv --without-pip` e use o Python da venv de desenvolvimento com setuptools e wheel para gerar um wheel com `-m pip wheel --no-build-isolation --no-deps --no-index` sobre a cópia. Instale esse wheel com o mesmo pip e `--python` apontando ao Python da venv descartável, usando `install --no-index --no-deps`. Passe dois objetos Path absolutos a `project_journey`, uma pasta vazia e o bin/rices instalado. Tentar construir diretamente na venv mínima sem isolamento falhou por ausência de setuptools. Construir no ambiente preparado separa essa dependência da execução.
+
+Nos testes de falha tardia, simule o erro de fechamento depois de liberar o descritor real. Substituir o fechamento por uma exceção sem liberar o recurso gerou aviso de descritor inválido na finalização. O ensaio corrigido passou com avisos tratados como erros. Para simular falta de espaço sem afetar as medições, restaure o limite de tamanho dos arquivos antes da saída do Python.
+
+### Desempenho local
+
+Em um Bash limpo na pasta temporária, use HOME e XDG descartáveis e PATH começando em bin da instalação pelo wheel, seguido por /usr/bin e /bin. Sem cobertura, sem outra suíte em paralelo, arquivo mínimo com dois bytes (`:` e LF). Para cada grupo rode 32 vezes na ordem abaixo, descartando a primeira medida. Capture EPOCHREALTIME antes da seleção pelo case e logo depois da chamada. Calcule a mediana de 31 diferenças em milissegundos com statistics.median. A ativação mede recargas, incluindo o gerador. A medição é descritiva e inclui variação de escalonamento e resolução do relógio.
+
+```bash
+set -eu
+echo : >minimal
+rices add child minimal
+rices add --shell here minimal
+for kind in direct plain init integrated persistent; do
+    for ((i=0; i<32; i++)); do
+        start=$EPOCHREALTIME
+        case $kind in
+            direct) /bin/bash minimal ;;
+            plain) rices child ;;
+            init) source <(rices --init bash) ;;
+            integrated) rices child ;;
+            persistent) rices here ;;
+        esac
+        echo "$kind $start $EPOCHREALTIME"
+    done
+    if [ "$kind" = init ]; then [ "$(type -t rices)" = function ]; fi
+done
+```
+
+| Grupo | Mediana (ms) |
+|---|---:|
+| Direto | 0,987 |
+| Convencional sem função | 36,645 |
+| Recarga da integração | 38,740 |
+| Convencional integrado | 39,684 |
+| Persistente integrado | 42,696 |
+
+A diferença entre medianas convencionais foi 3,039 ms por chamada nessa máquina. A ativação é separada. Não extrapolar para scripts grandes, outros volumes ou Distrobox.

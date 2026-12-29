@@ -10,5 +10,8 @@ Os [exemplos de atualização e remoção](../../README.md#atualizar-um-cadastro
 
 A [jornada de modos](../../tests/test_modes_cli.py) usa a CLI instalada. O [exemplo de Bash](../../README.md#guardar-scripts-para-bash) mostra a ordem e a saída. O aviso de remoção persistente identifica `shell script`. Diante de conflito, confira as duas pastas antes de tentar novamente. Uma recusa de execução persistente preserva a cópia para consulta.
 
-## Jornadas futuras
-- **Entrar no projeto** exige verificar o ambiente no próprio shell após o retorno. Teste a recuperação quando a integração opcional faltar.
+## Entrar no projeto
+
+O [exemplo temporário](../../README.md#entrar-em-um-projeto-no-bash-atual) e a [jornada instalada](../../tests/test_project.py) conferem o Bash chamador antes e depois de cada execução. Em qualquer diretório, sem entrada adicional, `rices --init bash` emite definições em stdout e retorna 0. A ativação por `source <(rices --init bash)` é silenciosa em caso de sucesso. Confira `type -t rices` e a origem do executável. Sem integração, a tentativa persistente retorna 1 com orientação em stderr.
+
+Na chamada direta, o cadastro recebe stdin, stdout, stderr e os argumentos após o nome. O estado volta do programa ou do corpo carregado. A [suíte de Bash](../../tests/test_bash.py) verifica inclusive Ctrl+C em pseudoterminal. Se faltar a venv, o exemplo pode já ter feito cd antes da falha de ativação. Confira PWD, repare o caminho e repita a chamada. Use `deactivate` e desative a função conforme o README.
