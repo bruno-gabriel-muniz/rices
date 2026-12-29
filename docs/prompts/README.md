@@ -17,3 +17,5 @@ O [pedido de importação do kit 1.0](2026-12-29-importar.md) foi preservado int
 [Primeira entrega funcional](2026-12-29-primeira-entrega.md), mensagem integral da conversa, sem anexos ou cortes. Etapa implementada e testada, com contrato em `4071ec8` e armazenamento em `426a4ad`. Aprova Python 3.11+, Linux, armazenamento privado e os [contratos](../development/contracts.md) de cadastro, listagem e leitura, resolvendo as propostas correspondentes do planejamento.
 
 [Correção de HOME simbólico](2026-12-29-home.md) de 2026-12-29, pedido integral sem anexos ou cortes. Corrige a restrição de caminhos físicos em HOME observada em `5d91ef2`. Implementada e testada com publicação por O_TMPFILE preservada.
+
+[Segunda entrega funcional](2026-12-29-segunda-entrega.md), mensagem integral da conversa, sem anexos ou cortes. Aprova a execução explícita da cópia por nome e o encaminhamento de argumentos, resolvendo as propostas correspondentes da etapa 2. Implementação em andamento.
