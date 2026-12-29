@@ -28,4 +28,4 @@ O [pedido de importação do kit 1.0](2026-12-29-importar.md) foi preservado int
 
 [Integração Bash v1](2026-12-29-integracao.md) de 2026-12-29, pedido integral da conversa, sem anexos ou cortes. Autoriza os incrementos 3 e 4 sobre `5d579e1`. Pedido em `421d705`. Despacho e função em `a4c58c6`. Jornada instalada, desempenho e [instruções de uso](../../README.md#entrar-em-um-projeto-no-bash-atual) concluídos.
 
-[Portabilidade antes da distribuição](portabilidade.md) de 2026-12-29, pedido integral da conversa sem cortes ou anexos. Validação de `2ab727c` em andamento. A instalação permanente permanece fora do escopo.
+[Portabilidade antes da distribuição](portabilidade.md) de 2026-12-29, pedido integral da conversa sem cortes ou anexos. Pedido em `e7c17a2`. Validação de `2ab727c` concluída com correção em `0b7f7c3`, teste em `14bb47a` e [matriz com ressalvas](../development/portability.md). A instalação permanente permanece fora do escopo.

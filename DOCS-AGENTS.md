@@ -8,6 +8,7 @@ Leia apenas a linha da tarefa e o AGENTS.md mais próximo dos arquivos afetados.
 | Alterar uma fronteira pública | [Contratos](docs/development/contracts.md) | Compatibilidade, regressão e aprovação |
 | Mudar uma interação | [Interfaces](docs/development/interfaces.md) | Jornada, falhas e cancelamento |
 | Validar integração Bash | [Arquitetura Bash aprovada](docs/development/bash.md) | [Ensaios isolados](docs/development/bash-experiments.md) e [limites implementados](docs/development/contracts.md#quarta-entrega-aprovada) |
+| Validar portabilidade | [Matriz Linux](docs/development/portability.md) | Wheel fora do checkout, suíte em primeiro plano e [ensaio compartilhado](docs/development/portability.md#repetir-o-compartilhamento) |
 | Avaliar consumo | [Métricas](docs/development/metrics.md) | python3 scripts/test-metrics.py |
 | Localizar um pedido | [Histórico](docs/prompts/README.md) | Conferir o pedido no commit |
 | Escrever para pessoas | [Documentação](docs/development/writing.md) | Comandos, links e rótulos |

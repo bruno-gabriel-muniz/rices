@@ -15,6 +15,14 @@ source .venv/bin/activate
 rices --help
 ```
 
+## Bazzite e Distrobox
+
+Use uma venv diferente em cada ambiente. Com o checkout compartilhado, escolha nomes distintos no lugar de `.venv` nos comandos acima, como `.venv-bazzite` e `.venv-ubuntu`, de preferência fora do checkout. Confirme o Python com `python3 --version` e o comando com `type -a rices` antes de carregar a integração. Ao trocar de venv ou versão no ASDF, confira também `command -v python3`. A caixa precisa das próprias ferramentas para criar e instalar na venv.
+
+Com HOME compartilhado e sem XDG_DATA_HOME, as duas instalações podem ver os mesmos cadastros. Atualizar ou remover em uma afeta a outra. Para separar as bibliotecas, defina um XDG_DATA_HOME absoluto diferente em cada ambiente, sem links simbólicos. Confira o proprietário e use um volume Linux sensível à caixa com permissões Unix, O_TMPFILE, flock, links físicos e acesso a `/proc/self/fd`.
+
+Verifique `rices read NOME` e as dependências no ambiente da chamada. Um caminho do host pode faltar na caixa. Um script com `#!/usr/bin/env python3` usa o Python do PATH atual. No Bash 5.2.21 do Ubuntu, uma falha sob `set -e` durante a carga persistente pode gerar avisos adicionais do próprio Bash. Veja a [matriz e o ensaio entre ambientes](docs/development/portability.md).
+
 ## Guardar e consultar
 
 Este exemplo usa uma biblioteca temporária e cria dois arquivos de exemplo. Execute em Bash com o ambiente ativo.
@@ -102,7 +110,7 @@ Use `deactivate` para sair da venv. Para desativar a integração, execute `unse
 
 - Um cadastro `exec` roda em outro processo. Com a função, um cadastro `shell` roda no Bash da chamada. Chame diretamente para manter os efeitos. Pipelines, subshells, substituições e segundo plano podem isolá-los. Use `return` para devolver um estado. `exit` pode fechar sua sessão.
 - O script pode mudar opções, funções, traps e PATH, inclusive qual executável será usado depois. Valem as regras de escopo de funções do Bash para `local`, `declare` e posicionais. As opções `set -e` e `set -u` podem encerrar a sessão. Uma falha após o início do script pode deixar mudanças parciais.
-- Testado em Bash 5.3.15 no Linux. Cada chamada integrada por nome precisa de /proc, /tmp confiável com sticky bit, espaço para o transporte, /usr/bin/mktemp e /usr/bin/unlink. Se faltar algum recurso, use `command rices NAME` para um cadastro convencional. Gerenciamento e ajuda dispensam o transporte.
+- Testado em Bash 5.3.15 no Linux. Cada chamada integrada por nome precisa de /proc, /tmp confiável com sticky bit, espaço para o transporte, /usr/bin/mktemp e /usr/bin/unlink. TMPDIR não muda esse destino. Se faltar apenas um requisito do transporte, use `command rices NAME` para um cadastro convencional. Ele também precisa de procfs. Gerenciamento e ajuda dispensam o transporte.
 - Os descritores 8 e 9 do chamador são restaurados no retorno normal ou com erro. O filho convencional perde acesso aos números originais. Durante o `source`, 9 expõe a cópia temporária já desvinculada e pode ser herdado por descendentes, adiando sua liberação. Um comentário inicial desloca a numeração de linhas em uma. Interrupção antes da desvinculação pode deixar um arquivo privado vazio. Consulte a [arquitetura](docs/development/bash.md) para os limites da validação.
 
 ## Executar um cadastro

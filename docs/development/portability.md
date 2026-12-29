@@ -1,0 +1,102 @@
+# Portabilidade antes da distribuição
+
+Medição de 2026-12-29 para o [pedido](../prompts/portabilidade.md). Linux x86_64. Base `2ab727c`, correção de diagnóstico em `0b7f7c3` e sincronização do teste interativo em `14bb47a`. Os dois últimos têm produção idêntica. Sem mudança de contrato, formato ou protocolo.
+
+## Matriz
+
+“Integralmente” cobre build, instalação, importações, recurso Bash, CLI fora da árvore e suíte completa na combinação indicada. O empacotamento foi verificado separadamente da suíte principal editável. A matriz não certifica outras compilações, arquiteturas ou configurações.
+
+| Origem e ambiente | Python / Bash | Revisão | Classificação | Método, resultado e limite |
+|---|---|---|---|---|
+| Local, Bazzite KDE, sistema | 3.15.3 / 5.3.15 | 2ab727c | Verificado parcialmente | Referência reproduzida com wheel e 215 testes, 99,61%. Diagnóstico incorreto na publicação sem procfs |
+| Local, mesmo host | 3.15.3 / 5.3.15 | 14bb47a | Verificado integralmente | Wheel em venv separada, suíte do projeto 217/217 e cobertura Python 99,61% |
+| Local, Bazzite, CPython temporário via uv | 3.11.18 / 5.3.15 | 14bb47a | Verificado integralmente | Wheel própria e 217/217 fora do checkout |
+| Local, idem | 3.12.16 / 5.3.15 | 14bb47a | Verificado integralmente | Wheel própria e 217/217 |
+| Local, idem | 3.13.18 / 5.3.15 | 14bb47a | Verificado integralmente | Wheel própria e 217/217 |
+| Local, idem | 3.14.11 / 5.3.15 | 14bb47a | Verificado integralmente | Wheel própria e 217/217 |
+| Local, Distrobox Ubuntu 24.04.5, sistema | 3.12.3 / 5.2.21 | 0b7f7c3 | Verificado parcialmente | Wheel local, suíte instalada 216/217. Jornada com venv aprovada. Os três casos de Ctrl+C também passaram com o teste de 14bb47a |
+| Local, mesmo Ubuntu | 3.12.3 / 5.2.21 | 0b7f7c3 | Incompatibilidade confirmada | Em Bash com errexit, stderr adicional em test_errexit com false. Estado 1 correto |
+| Local, host ↔ caixa | 3.15.3, 3.11.18 e 3.12.3 / 5.3.15 e 5.2.21 | 0b7f7c3 | Jornada funcional verificada | Mesmos dados Btrfs, instalações independentes, leitura, execução, atualização e remoção cruzadas |
+| Local, Bazzite com namespaces e falhas injetadas | 3.15.3 / 5.3.15 | 2ab727c e 0b7f7c3 | Simulado | Restrições de /tmp, procfs, dono e primitivas de publicação descritas abaixo |
+| Inspeção da função v1 | Bash anterior a 5.2 | 14bb47a | Inspecionado sem execução | Requisitos de recursos abaixo, sem piso de suporte comprovado |
+| ASDF, volumes sem distinção de caixa, NFS, outras arquiteturas | — | 14bb47a | Não verificado | Sem ensaio nesses ambientes |
+| Externa, Debian 13, autor | 3.12.16 / 5.2.37 | 2ab727c | Jornada funcional verificada | Wheel, instalação, dois cadastros, listagem e projeto com venv real, /tmp 1777. Sem resultado da suíte completa |
+| Externa, autor | mesmo relato | 2ab727c | Incompatibilidade confirmada | /tmp 0755 impede a chamada integrada conforme previsto |
+
+## Ambiente e método
+
+O host não indicou virtualização em systemd-detect-virt. KDE, HOME com componente simbólico, XDG_DATA_HOME vazio ou ausente, Btrfs e /tmp tmpfs 1777. A caixa Podman existente estava parada e voltou a esse estado após o ensaio autorizado. Nela /tmp também tinha 1777, com proprietário apresentado como 65534. Nos dois ambientes havia procfs, /usr/bin/mktemp e /usr/bin/unlink. Sem instalação global ou configuração de perfis.
+
+A venv do projeto tinha pip 26.1.2, setuptools 84.2.1, wheel 0.48.0, Pytest 9.2.0 e coverage 7.18.1. uv 0.14.0 temporário forneceu quatro CPythons adicionais no host. Na caixa havia venv sem ensurepip e sem pip. Criamos a venv com `--without-pip` e usamos o wheel do pip via PYTHONPATH só para instalar ferramentas locais. Ausência de ferramentas de build não indica incompatibilidade da CLI.
+
+Para repetir, em cópia descartável da revisão, com HOME e XDG_DATA_HOME sintéticos, use uma venv por versão. Com pip, setuptools e wheel disponíveis nela, execute `python -m pip wheel --no-index --no-build-isolation -w dist .` e `python -m pip install --no-index dist/rices-*.whl`. Copie somente tests para outro diretório, entre nele, confira `rices --help`, compare `rices --init bash` com [integration.bash](../../rices/integration.bash) e execute `python -m pytest -q` com Pytest instalado. Confira se a importação vem da venv. O pacote inclui o recurso idêntico ao original. Os únicos Requires-Dist observados pertencem ao extra test. O Python mínimo continua 3.11.
+
+A [cobertura principal](../../DOCS-AGENTS.md#cli-e-testes) passou de 395/396 para 400/401 instruções, mantendo 115/116 ramos. Faltam a linha 21 de __main__.py e a saída do ramo da linha 41 de execution.py. Contando linhas não vazias sem comentários de linha em rices, passamos de 459 Python + 66 Bash = 525 para 464 + 66 = 530.
+
+Uma execução anterior teve corrida no prompt (216/217 no host), SIGINT ignorado em job assíncrono (212/217 no 3.11) e rodada interrompida no 3.12. A combinação intermediária encontrou também um log com prefixo de cobertura. Usamos [sincronização pelo prompt](bash-experiments.md#reproduzir-interrupções), processos em primeiro plano e prefixo exclusivo na medição consolidada.
+
+## Bash
+
+bash -n passou nas duas versões locais. ShellCheck 0.12.0 temporário com `-s bash` não emitiu avisos. A validação comportamental em [Bash](../../tests/test_bash.py) e no [projeto](../../tests/test_project.py) inclui carga voluntária e repetida, desativação, PWD, venv, funções, exportações, posicionais, descritores 8 e 9 ocupados, aninhamento, sinais, traps, nounset, pipefail, nocasematch e errexit. Cobertura Python não mede Bash.
+
+A função precisa de substituição de processos para a ativação documentada, declare -F, leitura delimitada com contagem e descritor, redirecionamentos e source. O [histórico do Bash](https://tiswww.case.edu/php/chet/bash/NEWS) situa `read -u` em 2.05b. Isso só impõe um limite inferior de recursos. Nenhum teste comprova que 2.05b baste. A menor versão local com a jornada foi 5.2.21 e a menor com toda a suíte verde foi 5.3.15.
+
+Reprodução independente em diretório descartável no Ubuntu, sem a CLI:
+
+```bash
+printf 'false\n' > falha
+bash --noprofile --norc -c 'set -e; f(){ builtin source ./falha; }; g(){ f; }; g'
+```
+
+O Bash 5.2.21 emitiu duas mensagens pop_var_context. O mesmo ocorreu com source, command source e ponto. Depois do início do corpo valem os efeitos do Bash. Capturar stderr esconderia mensagens legítimas e condicionar source alteraria errexit. Preservamos o [contrato](contracts.md#quarta-entrega-aprovada) e o teste que exige stderr vazio. Verificar este caso em outros patches 5.2 antes de recomendar essa série sem ressalvas.
+
+## Repetir o compartilhamento
+
+Use dois Bash limpos, cada um com sua própria instalação no PATH. Execute os blocos diretamente em cada ambiente. Não encaminhe comandos ao host. Em A, dentro do HOME compartilhado, crie uma pasta nova e anote só o nome mostrado.
+
+```bash
+base=$(mktemp -d "$HOME/.rices-check.XXXXXXXX") || exit 1
+printf '%s\n' "${base##*/}"
+cd "$base" || exit 1
+export HOME="$PWD" XDG_DATA_HOME="$(pwd -P)/dados"
+printf '#!/usr/bin/env python3\nimport sys\nprint(sys.executable)\n' > origem
+rices add teste origem
+rices teste
+```
+
+Em B, substitua o nome pelo valor anotado. Confirme os bytes com read antes da chamada.
+
+```bash
+cd "$HOME/.rices-check.XXXXXXXX" || exit 1
+export HOME="$PWD" XDG_DATA_HOME="$(pwd -P)/dados"
+rices list
+rices read teste
+rices teste
+XDG_DATA_HOME="$(pwd -P)/outros" rices list
+printf 'echo novo\n' > outra
+rices update teste outra
+```
+
+Em A, `rices read teste` deve mostrar a atualização. Execute `rices remove teste` e confirme com y. Em B, `rices list` deve ficar vazio. Saia dos shells e descarte apenas a pasta criada. Os caminhos físicos podem ter prefixos diferentes. O XDG independente ficou vazio e o HOME padrão funcionou também por alias simbólico.
+
+No ensaio real, a caixa consultou e atualizou a cópia do host e observou a remoção confirmada nele. O mesmo shebang env python3 escolheu 3.11.18 ou 3.15.3 conforme o PATH do host e 3.12.3 na caixa. A carga persistente funcionou com venv já ativa. O caminho direto /usr/bin/python3.15 funcionou no host e deu 1 na caixa. Via env, o programa ausente deu 127. A biblioteca compartilhada não fornece os executáveis.
+
+## Armazenamento e transporte
+
+- Em Btrfs e tmpfs funcionaram nomes Demo e demo distintos, publicação por O_TMPFILE e link físico via procfs, flock, atualização e remoção. A suíte cobre concorrência local. O ensaio cruzado foi sequencial. Mesmo UID efetivo nos dois lados, diretórios 0700 e cópias 0600. Diretório 0755 real e UID divergente simulado por substituição de geteuid foram recusados.
+- Injetar EOPNOTSUPP em os.open para O_TMPFILE, fcntl.flock ou os.link durante add retornou 1 com Operation not supported e nenhuma publicação. O diagnóstico é genérico. Sem /proc em namespace Bubblewrap, add e update em 2ab727c confundiam ENOENT com origem ou cadastro ausente. Os [dois testes de regressão](../../tests/test_storage.py) falharam antes da correção. Repetir com /proc oculto confirmou o diagnóstico de publicação e a preservação da cópia. Execução direta falha ao expor o descritor e a função já carregada falha na abertura de /proc/self/fd/9.
+- Com a definição carregada por arquivo, Bubblewrap permitiu variar apenas a visão de /tmp. 1777 e 1700 funcionaram. Ausência, 0700 privado, 0755, 0777 e 0000 falharam na pré-condição. 1555 passou pelo sticky bit e falhou no mktemp por falta de escrita. TMPDIR personalizado, inclusive inexistente, não mudou o destino. Os testes também simulam ferramenta ausente, falha de abertura e de unlink.
+- A exigência é conservadora e adequada ao /tmp compartilhado confiável. Sticky bit por si só não autentica o proprietário da pasta. O canal ainda exige arquivo regular do usuário, 0600, vazio, desvinculado e aberto para anexar. Não deduzir confiança só pelo modo nem exigir UID 0 visível em toda caixa.
+- **Proposta sem aprovação**, para futura revisão do [transporte v1](bash.md#protocolo-python-e-bash-v1). Avaliar diretório privado 0700 do usuário, com ancestrais confiáveis, sem links e com criação, abertura e desvinculação ancoradas no mesmo diretório validado. Preservar as verificações do canal. Aceitaria alguns sistemas sem /tmp compartilhado adequado, ao custo de novas verificações contra troca de caminho e possível auxiliar. Apenas obedecer a TMPDIR não oferece essas garantias.
+
+## Próxima entrega proposta
+
+| Opção | Instalar e localizar | Atualizar, remover e manter |
+|---|---|---|
+| Wheel | Artefato único instalado por ferramenta Python, sem isolamento próprio | Reinstalar a nova wheel ou remover o pacote com a mesma ferramenta. Exige processo de build |
+| Venv dedicada | Uma por ambiente, bin no PATH da sessão ou caminho absoluto, requer venv e instalador | Trocar a wheel ou recriar a venv. Remover só o ambiente dedicado. Pouca manutenção no projeto |
+| pipx | Isolamento por aplicação, exige pipx e diretório de comandos no PATH | Gerencia reinstalação e remoção. Separar destinos no HOME comum |
+| uv tool | Isolamento por ferramenta, requer uv e seleção de Python e PATH | Gerencia substituição e remoção. Separar ferramentas e entradas entre host e caixa |
+| Instalador Bash opcional | Poderia conferir requisitos e orientar o PATH | Maior custo de testar conflitos, atualização, reversão e remoção segura |
+
+Recomendar wheel local em venv dedicada por ambiente, sem escrever no Python do sistema do Bazzite ou reutilizar a venv do host no Ubuntu. Manter a biblioteca fora dos diretórios da instalação em todas as opções. Validar atualização, desinstalação, preservação dos dados e conflitos no PATH na etapa 5. pipx e uv tool são alternativas a ensaiar. O uso de uv para obter CPython não valida uv tool. Nenhum instalador ou publicação nesta etapa.

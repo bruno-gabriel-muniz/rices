@@ -19,7 +19,7 @@ A unidade de cadastro é um arquivo. Dependências, caminhos e auxiliares ficam 
 
 A etapa 1 usa Python 3.11+ e argparse no Linux. A interface e o armazenamento estão separados. Pytest e coverage são ferramentas de desenvolvimento. O empacotamento local usa pyproject.toml.
 
-A etapa 2 usa o shebang ou Bash padrão e substitui o processo da CLI pelo interpretador. A etapa 3 publica atualizações por substituição atômica e valida a versão antes da remoção confirmada. A etapa 4 integra Bash de forma voluntária. A distribuição permanece proposta. Em Distrobox com HOME compartilhado, verificar visibilidade e execução no ambiente da chamada.
+A etapa 2 usa o shebang ou Bash padrão e substitui o processo da CLI pelo interpretador. A etapa 3 publica atualizações por substituição atômica e valida a versão antes da remoção confirmada. A etapa 4 integra Bash de forma voluntária. A distribuição permanece proposta. A [matriz de portabilidade](portability.md) registra a validação anterior à distribuição.
 
 ## Entregas e testes
 
@@ -43,9 +43,11 @@ Conferir o aviso e o nome antes da confirmação. Enter, recusa, interrupção e
 
 O [pedido de implementação](../prompts/2026-12-29-modos.md) aprova a [arquitetura v1](bash.md). A biblioteca seleciona os dois modos sem migração. A [jornada instalada](../../tests/test_modes_cli.py) cobre `add --shell`, `list --long`, leitura, atualização, remoção e recusa de execução persistente. A chamada convencional continua disponível.
 
-O [pedido final](../prompts/2026-12-29-integracao.md) completa despacho e ativação. A [jornada com venv](../../tests/test_project.py) confirma o diretório, a resolução do Python, a função, a exportação e a desativação no mesmo Bash. Os [ensaios](bash-experiments.md) e [testes de transporte](../../tests/test_dispatch.py) cobrem entrega parcial e mudanças após seleção. A validação em Distrobox com HOME compartilhado continua pendente.
+O [pedido final](../prompts/2026-12-29-integracao.md) completa despacho e ativação. A [jornada com venv](../../tests/test_project.py) confirma o diretório, a resolução do Python, a função, a exportação e a desativação no mesmo Bash. Os [ensaios](bash-experiments.md) e [testes de transporte](../../tests/test_dispatch.py) cobrem entrega parcial e mudanças após seleção. O compartilhamento foi verificado entre Bazzite e Distrobox Ubuntu 24.04. O Bash 5.2.21 apresentou avisos extras sob errexit.
 
 ### 5. Instalar e documentar
+
+Proposta após os ensaios de portabilidade, sujeita a decisão. Usar wheel e uma venv dedicada por ambiente. Reavaliar errexit em outras revisões de Bash 5.2.
 
 Em ambiente descartável, instalar, chamar pelo PATH fora do checkout e conferir ajuda e exemplos. Testar destino sem permissão e dependência ausente com diagnóstico acionável. Atualizar e desinstalar a CLI, comprovando que a biblioteca sobrevive e a inicialização do Bash permanece intacta. Documentar requisitos, limites da cópia, confiança e integração opcional.
 
