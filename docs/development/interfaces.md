@@ -6,6 +6,7 @@ Para cada comando implementado, registre sintaxe, exemplo reproduzível, diretó
 
 O [exemplo de execução](../../README.md#executar-um-cadastro) mostra Bash, Python e passagem de argumentos. A [jornada automatizada](../../tests/test_execution_cli.py) usa cópias sintéticas e verifica stdin, stdout, stderr, diretório, ambiente, retorno 7 e interrupção no terminal.
 
+Os [exemplos de atualização e remoção](../../README.md#atualizar-um-cadastro) mostram substituição silenciosa e confirmação por teclado. A [jornada instalada](../../tests/test_remove_cli.py) valida a remoção após cancelamento, os canais da confirmação, os retornos e a versão em execução durante mudanças no cadastro.
+
 ## Jornadas futuras
 - **Entrar no projeto** exige verificar o ambiente no próprio shell após o retorno. Teste a recuperação quando a integração opcional faltar.
-- **Manter a biblioteca** inclui atualizar e excluir. Verifique se a versão anterior sobrevive a uma falha e se o aviso de remoção identifica o alvo. Confirme o cancelamento por teclado e por fim da entrada.

@@ -13,7 +13,7 @@ Leia apenas a linha da tarefa e o AGENTS.md mais próximo dos arquivos afetados.
 
 ## CLI e testes
 
-Prepare a [instalação editável](README.md#preparar-o-ambiente). A entrada `rices` e `python -m rices` usam [argparse](rices/__main__.py) para gerenciamento e ajuda. A chamada por nome encaminha os argumentos ao [módulo de execução](rices/execution.py). Consulte o [contrato](docs/development/contracts.md) e o [empacotamento](pyproject.toml). Com a venv ativa, use `python -m pytest tests/test_cli.py` para o gerenciamento, `python -m pytest tests/test_execution_cli.py` para execução ou `python -m pytest` para a suíte inteira.
+Prepare a [instalação editável](README.md#preparar-o-ambiente). A entrada `rices` e `python -m rices` usam [argparse](rices/__main__.py) para gerenciamento e ajuda. A chamada por nome encaminha os argumentos ao [módulo de execução](rices/execution.py). Consulte o [contrato](docs/development/contracts.md) e o [empacotamento](pyproject.toml). Com a venv ativa, use `python -m pytest tests/test_cli.py` para cadastro, listagem e leitura, `python -m pytest tests/test_update_cli.py tests/test_remove_cli.py` para alterações e a jornada que usa a entrada instalada, `python -m pytest tests/test_execution_cli.py` para execução ou `python -m pytest` para a suíte inteira.
 
 Para medir linhas e ramificações incluindo os processos da CLI, execute da raiz em uma venv com o extra test. A combinação reúne os arquivos da execução paralela. A configuração de cobertura salva a observação da CLI antes de `execv`. Use um checkout sem fragmentos de medições anteriores.
 
@@ -25,7 +25,7 @@ python -m coverage report -m
 
 ## Escopo atual
 
-O [plano](docs/development/roadmap.md) separa requisitos das opções técnicas. O armazenamento em [rices/storage.py](rices/storage.py) implementa a biblioteca privada e fornece a abertura validada para leitura e execução. Teste com `.venv/bin/python -m pytest tests/test_storage.py`.
+O [plano](docs/development/roadmap.md) separa requisitos das opções técnicas. O armazenamento em [rices/storage.py](rices/storage.py) implementa a biblioteca privada e fornece a abertura validada para leitura e execução. Consulte o [contrato de concorrência](docs/development/contracts.md#terceira-entrega-aprovada) antes de alterar publicação ou remoção. Teste com `.venv/bin/python -m pytest tests/test_storage.py`.
 
 - Em Linux, confira `git --version` e `python3 --version` (3.11+). Em `scripts/`, o coletor e seu adaptador usam a biblioteca padrão. Valide com `python3 scripts/test-metrics.py`. O [esquema](docs/development/metrics.schema.json) e a [licença MIT de origem](docs/development/metrics-LICENSE.txt) acompanham essas ferramentas.
 - Para documentação em `docs/`, confira os destinos dos links e use `git diff --check` e `git diff --cached --check`. Ao registrar pedidos, confira o arquivo com `git show HEAD:caminho`, substituindo caminho pelo nome relativo.

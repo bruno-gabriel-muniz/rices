@@ -7,6 +7,29 @@ import sys
 from . import execution, storage
 
 
+def _confirm_removal(name: str) -> int:
+    with storage.select_for_removal(name) as (registered_name, remove):
+        print(
+            f"Permanently remove {registered_name!r}?\n"
+            "This action cannot be undone. [y/N]",
+            file=sys.stderr, flush=True,
+        )
+        try:
+            reply = sys.stdin.readline()
+        except UnicodeError as error:
+            raise OSError("invalid removal response") from error
+        if not reply.endswith("\n"):
+            raise OSError("unexpected end of input during confirmation")
+        reply = reply.strip().lower()
+        if reply in {"y", "yes"}:
+            remove()
+        elif reply in {"", "n", "no"}:
+            print("rices: removal cancelled", file=sys.stderr)
+        else:
+            raise OSError("invalid removal response")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         prog="rices", description="Manage private script copies.",
@@ -22,9 +45,11 @@ def main() -> int:
     update = commands.add_parser("update", help="replace a stored copy")
     update.add_argument("name")
     update.add_argument("file")
+    remove = commands.add_parser("remove", help="remove a stored copy after confirmation")
+    remove.add_argument("name")
     argv = sys.argv[1:]
     script_call = bool(argv) and not argv[0].startswith("-") and argv[0] not in {
-        "add", "list", "read", "update",
+        "add", "list", "read", "update", "remove",
     }
     args = None if script_call else parser.parse_args(argv)
 
@@ -35,6 +60,8 @@ def main() -> int:
             storage.add(args.name, args.file)
         elif args.command == "update":
             storage.update(args.name, args.file)
+        elif args.command == "remove":
+            return _confirm_removal(args.name)
         elif args.command == "list":
             for name in storage.names():
                 sys.stdout.buffer.write(name.encode("utf-8") + b"\n")

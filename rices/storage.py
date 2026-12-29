@@ -163,6 +163,18 @@ def update(name: str, source: str) -> None:
                 raise
 
 
+@contextmanager
+def select_for_removal(name: str):
+    name = normalize(name)
+    with _selection(name) as (directory, _, version):
+        def remove():
+            with _locked(directory):
+                _require_current(directory, name, version)
+                os.unlink(name, dir_fd=directory)
+
+        yield name, remove
+
+
 def names() -> list[str]:
     result = []
     try:

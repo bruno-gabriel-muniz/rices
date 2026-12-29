@@ -81,6 +81,14 @@ Para substituir a cópia de `meu projeto`, use `rices update "meu projeto" ./nov
 
 Chamadas que já abriram a versão antiga podem terminá-la. Novas chamadas abrem a cópia publicada. Se outro processo do Rices mudar o cadastro durante a preparação, a atualização falha. Consulte as [garantias e limites do armazenamento](docs/development/contracts.md#terceira-entrega-aprovada).
 
+## Remover um cadastro
+
+Execute `rices remove "meu projeto"`. O aviso identifica o cadastro e informa que a remoção é irreversível. Digite `y` ou `yes` e pressione Enter para confirmar. O comando ignora maiúsculas e espaços nas pontas. Pressione Enter em branco ou responda `n` ou `no` para cancelar. A confirmação vem de stdin e o aviso e os diagnósticos vão para stderr.
+
+A remoção bem-sucedida e o cancelamento voluntário retornam 0. O cancelamento voluntário emite uma mensagem. Resposta desconhecida, fim de entrada antes da linha completa, cadastro ausente ou alterado e erros de armazenamento retornam 1. Nome ou sintaxe inválidos retornam 2. Ctrl+C durante a confirmação retorna 130. Se outra chamada atualizar ou remover o cadastro enquanto o aviso está aberto, a aprovação perde a validade.
+
+A remoção apaga somente a cópia interna. O original, os outros cadastros e o diretório da biblioteca permanecem. Uma execução que já abriu a cópia pode continuar. Para ajuda de gerenciamento, use `rices update --help` ou `rices remove --help`.
+
 ## Desenvolvimento
 
 Com o ambiente ativo, rode `python -m pytest`. O [mapa](DOCS-AGENTS.md) explica a cobertura e os testes isolados. Consulte também o [plano de entregas](docs/development/roadmap.md) e o [histórico de pedidos](docs/prompts/README.md).

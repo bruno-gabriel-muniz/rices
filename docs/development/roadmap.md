@@ -1,6 +1,6 @@
 # Plano inicial do Rices
 
-O repositório começou vazio. O [pedido de Bruno](../prompts/2026-12-29-rices.md) define os resultados abaixo. Este plano incorpora as propostas do [planejamento complementar](../prompts/2026-12-29-planejamento.md). A [primeira entrega](../prompts/2026-12-29-primeira-entrega.md) e a [segunda entrega](../prompts/2026-12-29-segunda-entrega.md) estão implementadas e testadas. Veja os [contratos vigentes](contracts.md).
+O repositório começou vazio. O [pedido de Bruno](../prompts/2026-12-29-rices.md) define os resultados abaixo. Este plano incorpora as propostas do [planejamento complementar](../prompts/2026-12-29-planejamento.md). A [primeira entrega](../prompts/2026-12-29-primeira-entrega.md), a [segunda entrega](../prompts/2026-12-29-segunda-entrega.md) e a [terceira entrega](../prompts/2026-12-29-terceira-entrega.md) estão implementadas e testadas. Veja os [contratos vigentes](contracts.md).
 
 ## Interface solicitada
 
@@ -19,7 +19,7 @@ A unidade de cadastro é um arquivo. Dependências, caminhos e auxiliares ficam 
 
 A etapa 1 usa Python 3.11+ e argparse no Linux. A interface e o armazenamento estão separados. Pytest e coverage são ferramentas de desenvolvimento. O empacotamento local usa pyproject.toml.
 
-A etapa 2 usa o shebang ou Bash padrão e substitui o processo da CLI pelo interpretador. As etapas 3 a 5 seguem propostas, incluindo a integração opcional com Bash e a distribuição. Em Distrobox com HOME compartilhado, verificar visibilidade e execução no ambiente da chamada.
+A etapa 2 usa o shebang ou Bash padrão e substitui o processo da CLI pelo interpretador. A etapa 3 publica atualizações por substituição atômica e valida a versão antes da remoção confirmada. As etapas 4 e 5 seguem propostas, incluindo a integração opcional com Bash e a distribuição. Em Distrobox com HOME compartilhado, verificar visibilidade e execução no ambiente da chamada.
 
 ## Entregas e testes
 
@@ -33,11 +33,11 @@ Começar com uma biblioteca vazia. Cadastrar dois nomes, incluindo um com espaç
 
 Na [jornada da CLI](../../tests/test_execution_cli.py), apagar a origem e chamar a cópia de outra pasta. Conferir os argumentos, a leitura de stdin, o diretório e o ambiente em stdout, o aviso em stderr e o retorno 7. Cobrir a validação do cadastro e do shebang, falhas de intérprete e interrupção em terminal.
 
-### 3. Atualizar e remover — atualização concluída
+### 3. Atualizar e remover — concluída
 
 Ler a nova origem antes da troca. Gravar em arquivo temporário no mesmo sistema de arquivos e publicar por substituição atômica, preservando o modo do cadastro. Verificar leitura nova sem execução. Simular falha de gravação e origem ausente ou ilegível e confirmar que a versão anterior segue utilizável. Recusar ambas as operações para nomes ausentes.
 
-Conferir o aviso e o nome antes da confirmação. Enter, recusa, interrupção e fim da entrada devem conservar a cópia. Definir a resposta afirmativa explícita. Após confirmar, verificar que só o cadastro escolhido desapareceu da lista e que o original continua intacto.
+Conferir o aviso e o nome antes da confirmação. Enter, recusa, interrupção e fim da entrada devem conservar a cópia. Aceitar apenas `y` e `yes` como confirmação. Após confirmar, verificar que só o cadastro escolhido desapareceu da lista e que o original continua intacto. A [jornada pela CLI instalada](../../tests/test_remove_cli.py) cobre as seis chamadas e os conflitos durante atualização, confirmação e execução.
 
 ### 4. Entrar em um projeto no Bash atual
 

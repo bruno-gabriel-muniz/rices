@@ -35,6 +35,10 @@ O [pedido](../prompts/2026-12-29-terceira-entrega.md) aprova `rices update NAME 
 
 Entre processos cooperativos, o Rices usa `flock` no diretório de scripts durante a publicação e um bloqueio compartilhado durante a listagem ou abertura validada. A cópia é preparada fora do bloqueio. Antes de publicar, `update` compara a entrada atual com a versão selecionada. O descritor mantido aberto evita reuso do inode nesse intervalo. Se a entrada mudou, a operação falha e pode ser repetida após nova consulta. Leitura e execução mantêm o descritor selecionado e liberam o bloqueio antes de consumir o conteúdo. Novas aberturas observam a entrada vigente.
 
+`rices remove NAME` valida a entrada antes de apresentar o nome canônico e o aviso de irreversibilidade em stderr. A CLI lê uma linha de stdin. Após remover espaços externos e converter para minúsculas, só `y` e `yes` confirmam. Linha vazia, `n` e `no` cancelam com mensagem em stderr e retorno 0. Resposta desconhecida ou EOF antes do fim da linha retorna 1. Sintaxe ou nome inválido retorna 2 e Ctrl+C durante a confirmação retorna 130. Concluída a remoção, o retorno é 0 e stdout fica vazio.
+
+A confirmação mantém aberto o descritor da versão apresentada e libera o bloqueio durante a espera. Após receber a resposta afirmativa, o armazenamento revalida a identidade e a integridade sob o mesmo bloqueio exclusivo usado na publicação. Qualquer substituição ou remoção intermediária detectada retorna 1, mesmo se houver um novo cadastro com o mesmo nome. Uma atualização pendente também falha se o alvo desaparecer antes da publicação. Descritores abertos antes da remoção continuam utilizáveis. A origem e os diretórios da biblioteca permanecem, inclusive após remover o último cadastro.
+
 Alterações externas feitas diretamente na biblioteca podem ignorar o bloqueio, inclusive entre a validação e a operação no diretório. Uma escrita externa no mesmo inode pode afetar descritores abertos. As regras de integridade reduzem a exposição a entradas inseguras, mas a biblioteca deve permanecer sob controle do proprietário.
 
 ## Revisão
