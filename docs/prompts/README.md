@@ -21,3 +21,5 @@ O [pedido de importação do kit 1.0](2026-12-29-importar.md) foi preservado int
 [Segunda entrega funcional](2026-12-29-segunda-entrega.md), mensagem integral da conversa, sem anexos ou cortes. Aprova a execução explícita da cópia por nome e o encaminhamento de argumentos, resolvendo as propostas correspondentes da etapa 2. Pedido registrado em `2cae9b2`. Etapa implementada e testada conforme os [contratos](../development/contracts.md#segunda-entrega-aprovada).
 
 [Terceira entrega funcional](2026-12-29-terceira-entrega.md), mensagem da conversa, sem anexos ou cortes. Aprova atualização atômica e remoção por confirmação explícita, resolvendo as propostas da etapa 3. Pedido registrado em `5cf7cb2` e atualização implementada em `d6bf83e`. Etapa implementada e testada conforme os [contratos](../development/contracts.md#terceira-entrega-aprovada).
+
+[Planejamento da quarta entrega](2026-12-29-bash.md) de 2026-12-29, pedido integral da conversa, sem anexos ou cortes. Investigação de integração opcional com Bash. Nenhum contrato substituído ou implementação autorizada.
