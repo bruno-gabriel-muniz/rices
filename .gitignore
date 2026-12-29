@@ -1,3 +1,7 @@
 /.codex/metrics/
 /.codex/checkpoint.md
 /.codex/checkpoint.md.*
+
+# Codex local
+/docs/.gallery/
+/scripts/__pycache__/
