@@ -167,6 +167,13 @@ def _prepared_copy(original, directory, mode):
         yield fd
 
 
+def _link_copy(fd: int, name: str, directory: int) -> None:
+    try:
+        os.link(f"/proc/self/fd/{fd}", name, dst_dir_fd=directory)
+    except FileNotFoundError as error:
+        raise OSError("cannot publish copy via /proc/self/fd") from error
+
+
 def add(name: str, source: str, *, shell=False) -> None:
     name = normalize(name)
     mode = "shell" if shell else "exec"
@@ -179,7 +186,7 @@ def add(name: str, source: str, *, shell=False) -> None:
                 raise FileExistsError(name)
             if mode not in current or not os.path.sameopenfile(directory, current[mode]):
                 raise OSError("storage directory changed")
-            os.link(f"/proc/self/fd/{fd}", name, dst_dir_fd=directory)
+            _link_copy(fd, name, directory)
 
 
 @dataclass(frozen=True)
@@ -238,7 +245,7 @@ def update(name: str, source: str) -> None:
             # Leading hyphens are invalid registration names.
             pending = f"-update-{uuid.uuid4().hex}"
             try:
-                os.link(f"/proc/self/fd/{fd}", pending, dst_dir_fd=directory)
+                _link_copy(fd, pending, directory)
                 os.replace(pending, name, src_dir_fd=directory, dst_dir_fd=directory)
             except BaseException:
                 try:

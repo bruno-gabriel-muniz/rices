@@ -329,3 +329,23 @@ def test_failed_publication_preserves_foreign_links(monkeypatch, library, foreig
         assert len(leftovers) == 1 and leftovers[0].samefile("source")
     else:
         assert not leftovers
+
+
+@pytest.mark.parametrize("operation", ["add", "update"])
+def test_missing_proc_during_publication(monkeypatch, library, operation):
+    Path("source").write_bytes(b"original")
+    storage.add("old", "source")
+    Path("source").write_bytes(b"replacement")
+
+    def unavailable(path, *args, **kwargs):
+        assert path.startswith("/proc/self/fd/")
+        raise FileNotFoundError(path)
+
+    monkeypatch.setattr(os, "link", unavailable)
+    with pytest.raises(OSError, match="cannot publish.* /proc/self/fd"):
+        if operation == "add":
+            storage.add("new", "source")
+        else:
+            storage.update("old", "source")
+    assert list(library.iterdir()) == [library / "old"]
+    assert (library / "old").read_bytes() == b"original"
