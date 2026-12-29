@@ -7,7 +7,7 @@ Leia apenas a linha da tarefa e o AGENTS.md mais próximo dos arquivos afetados.
 | Coordenar e retomar | [AGENTS.md](AGENTS.md) | Estado do Git, checkpoint e próxima ação |
 | Alterar uma fronteira pública | [Contratos](docs/development/contracts.md) | Compatibilidade, regressão e aprovação |
 | Mudar uma interação | [Interfaces](docs/development/interfaces.md) | Jornada, falhas e cancelamento |
-| Revisar a quarta entrega | [Proposta Bash pendente](docs/development/bash.md) | [Ensaios isolados](docs/development/bash-experiments.md) e decisões para aprovação |
+| Evoluir a quarta entrega | [Arquitetura Bash aprovada](docs/development/bash.md) | [Ensaios isolados](docs/development/bash-experiments.md) e [limites implementados](docs/development/contracts.md#quarta-entrega-parcial) |
 | Avaliar consumo | [Métricas](docs/development/metrics.md) | python3 scripts/test-metrics.py |
 | Localizar um pedido | [Histórico](docs/prompts/README.md) | Conferir o pedido no commit |
 | Escrever para pessoas | [Documentação](docs/development/writing.md) | Comandos, links e rótulos |
@@ -26,7 +26,7 @@ python -m coverage report -m
 
 ## Escopo atual
 
-O [plano](docs/development/roadmap.md) separa requisitos das opções técnicas. O armazenamento em [rices/storage.py](rices/storage.py) implementa a biblioteca privada e fornece a abertura validada para leitura e execução. Consulte o [contrato de concorrência](docs/development/contracts.md#terceira-entrega-aprovada) antes de alterar publicação ou remoção. Teste com `.venv/bin/python -m pytest tests/test_storage.py`.
+O [plano](docs/development/roadmap.md) separa requisitos das opções técnicas. O armazenamento em [rices/storage.py](rices/storage.py) implementa a biblioteca privada e fornece a seleção única em `select`. [content.py](rices/content.py) compartilha a interpretação do shebang e valida a cópia persistente. Consulte o [contrato de concorrência](docs/development/contracts.md#terceira-entrega-aprovada) antes de alterar publicação ou remoção. Teste com `.venv/bin/python -m pytest tests/test_storage.py`.
 
 - Em Linux, confira `git --version` e `python3 --version` (3.11+). Em `scripts/`, o coletor e seu adaptador usam a biblioteca padrão. Valide com `python3 scripts/test-metrics.py`. O [esquema](docs/development/metrics.schema.json) e a [licença MIT de origem](docs/development/metrics-LICENSE.txt) acompanham essas ferramentas.
 - Para documentação em `docs/`, confira os destinos dos links e use `git diff --check` e `git diff --cached --check`. Ao registrar pedidos, confira o arquivo com `git show HEAD:caminho`, substituindo caminho pelo nome relativo.

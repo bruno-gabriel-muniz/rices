@@ -1,6 +1,6 @@
 # Ensaios da quarta entrega
 
-Investigação de 2026-12-29, base funcional `2edc2e2`, checkout em `ab77433`. Linux, Bash 5.3.15, Python 3.15.3, usuário sem privilégios. Resultados de protótipos descartáveis para o [pedido](../prompts/2026-12-29-bash.md). O executável instalado e os [contratos atuais](contracts.md) permanecem como na terceira entrega.
+Investigação de 2026-12-29, base funcional `2edc2e2`, checkout em `ab77433`. Linux, Bash 5.3.15, Python 3.15.3, usuário sem privilégios. Resultados de protótipos descartáveis para o [pedido](../prompts/2026-12-29-bash.md). Na data do ensaio, o executável instalado e os [contratos](contracts.md) estavam como na terceira entrega.
 
 ## Como repetir
 

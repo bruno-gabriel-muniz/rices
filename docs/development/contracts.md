@@ -41,6 +41,18 @@ A confirmação mantém aberto o descritor da versão apresentada e libera o blo
 
 Alterações externas feitas diretamente na biblioteca podem ignorar o bloqueio, inclusive entre a validação e a operação no diretório. Uma escrita externa no mesmo inode pode afetar descritores abertos. As regras de integridade reduzem a exposição a entradas inseguras, mas a biblioteca deve permanecer sob controle do proprietário.
 
+## Quarta entrega parcial
+
+O [pedido](../prompts/2026-12-29-modos.md) aprova a [arquitetura v1](bash.md). O primeiro incremento mantém os arquivos convencionais em `scripts/` (modo `exec`) e reconhece a irmã dedicada `shell/` (modo `shell`). Mesma raiz, dono, 0700 nos diretórios, 0600 e um link por arquivo. Sem migração. Só criar a irmã para cadastro persistente. Consultas aceitam ausência de ambas ou só de `shell/`. A presença de `shell/` sem a âncora `scripts/` exige inspeção.
+
+Cada seleção resolve o nome NFC em ambas sob flock compartilhado na âncora. Entrada insegura homônima impede seleção e publicação. A lista filtra entradas inválidas e falha antes da saída se duas válidas colidirem. Publicações e remoções conferem as duas pastas sob bloqueio exclusivo, inclusive se a irmã surgiu durante a cópia. Update e remoção exigem o mesmo modo, dispositivo, inode, ctime em nanossegundos e integridade. A cópia anônima e sua validação ocorrem fora da trava no volume de destino. A confirmação identifica o modo para persistentes. O descritor escolhido continua válido após troca de modo por remoção e novo cadastro.
+
+### Fronteiras internas para o despacho
+
+- `storage.select(name)` fornece uma `Selection` no contexto. Consumir `name`, `mode`, `version` e o fluxo binário `script` dentro dele, já sem trava. Os descritores de diretório servem à revalidação interna em `_current`.
+- `execution.run_selected(selected, arguments)` recebe essa mesma seleção. Só aceita `exec`. Uma futura função de despacho deverá reutilizar a abertura e manter a recusa sem integração.
+- `content.interpreter_for(prefix)` aplica a gramática convencional. `content.validate_shell(script)` lê a partir do início até EOF na cópia preparada. A etapa futura ainda precisará validar o fluxo efetivamente entregue antes de qualquer carregamento.
+
 ## Revisão
 
 Ao revisar mensagens do terminal, confira se algum consumidor depende do texto, do canal de saída ou do código de retorno. Para mudar um contrato aprovado, siga esta sequência.

@@ -2,7 +2,7 @@
 
 O Rices guarda cópias privadas de scripts no Linux. Você pode cadastrar um arquivo, listar os nomes, recuperar o conteúdo e executar a cópia pelo nome de qualquer diretório. A cópia continua disponível se você editar, mover ou apagar o original. Só o arquivo indicado é copiado.
 
-**Terceira entrega de desenvolvimento.** Você também pode atualizar uma cópia existente. A remoção exige confirmação explícita. A integração persistente com Bash fica para uma etapa futura.
+**Quarta entrega em desenvolvimento.** Você também pode atualizar uma cópia existente. A remoção exige confirmação explícita. A integração persistente com Bash fica para uma etapa futura.
 
 ## Preparar o ambiente
 
@@ -39,6 +39,8 @@ A lista mostra `meu projeto`. O cadastro e a comparação bem-sucedidos ficam em
 Sem as variáveis do exemplo, os arquivos ficam em `$XDG_DATA_HOME/rices/scripts/` quando XDG_DATA_HOME é absoluto. Se estiver ausente, vazio ou relativo, vale `$HOME/.local/share/rices/scripts/`. No local padrão, o caminho de `HOME` pode conter links simbólicos. A partir de `.local`, use diretórios sem links. Se definir `XDG_DATA_HOME` absoluto, use um caminho sem links em toda a hierarquia.
 
 Nomes distinguem maiúsculas e minúsculas e aceitam espaços internos e acentos. Formas equivalentes em Unicode NFC colidem. Se o nome já existir, consulte `rices list` e escolha outro. Para erros de acesso, confira a origem, o proprietário e os modos da biblioteca. Consulte os [limites de nomes e armazenamento](docs/development/contracts.md). Consulte a ajuda de gerenciamento com `rices --help`, `rices add --help`, `rices list --help` ou `rices read --help`. O código de saída é 0 em sucesso, 1 para falha operacional e 2 para uso inválido.
+
+A pasta irmã `shell/` é reservada a scripts persistentes. Inspecione-a antes de adotar esta versão, pois a localização determina o modo. Os cadastros existentes em `scripts/` ficam intactos. Evite misturar versões na mesma biblioteca, inclusive com HOME compartilhado. Clientes antigos ignoram `shell/` e podem criar um homônimo. Em caso de conflito, pare os escritores, preserve cópias privadas separadas, confira conteúdo, dono e permissões e retire as entradas conflitantes antes de recadastrar cada uma com nome distinto.
 
 ## Executar um cadastro
 

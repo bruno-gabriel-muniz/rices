@@ -182,10 +182,11 @@ def test_pre_exec_failure(monkeypatch, capsys, failure, code, message):
             raise failure
 
     @contextmanager
-    def open_script(name):
-        yield Unreadable()
+    def select(name):
+        from types import SimpleNamespace
+        yield SimpleNamespace(mode="exec", script=Unreadable())
 
-    monkeypatch.setattr(execution.storage, "open_script", open_script)
+    monkeypatch.setattr(execution.storage, "select", select)
     monkeypatch.setattr(sys, "argv", ["rices", "demo"])
     assert main() == code
     assert capsys.readouterr() == ("", f"rices: {message}\n")

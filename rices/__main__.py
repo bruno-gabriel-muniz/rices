@@ -8,9 +8,10 @@ from . import execution, storage
 
 
 def _confirm_removal(name: str) -> int:
-    with storage.select_for_removal(name) as (registered_name, remove):
+    with storage.select_for_removal(name) as (selected, remove):
+        label = "shell script " if selected.mode == "shell" else ""
         print(
-            f"Permanently remove {registered_name!r}?\n"
+            f"Permanently remove {label}{selected.name!r}?\n"
             "This action cannot be undone. [y/N]",
             file=sys.stderr, flush=True,
         )

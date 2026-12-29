@@ -1,6 +1,6 @@
 # Quarta entrega · Integração voluntária com Bash
 
-**Proposta v1 de 2026-12-29, pendente de aprovação.** Base funcional `2edc2e2`. O [pedido](../prompts/2026-12-29-bash.md) autoriza planejamento. Os [contratos das entregas 1 a 3](contracts.md) continuam vigentes. Os [ensaios](bash-experiments.md) usaram substitutos descartáveis. As chamadas novas abaixo ainda não estão disponíveis.
+**Arquitetura v1 de 2026-12-29, aprovada no [pedido dos incrementos 1 e 2](../prompts/2026-12-29-modos.md).** O texto de projeto abaixo registra o desenho de `8366300`, baseado em `2edc2e2` e nos [ensaios](bash-experiments.md). Consulte os [contratos](contracts.md) para o comportamento entregue. A função Bash e o transporte continuam pendentes. Detalhes como descritores, utilitários e cabeçalho ainda admitem ajustes. A mensagem com instrução de ativação só se aplica ao futuro integrado.
 
 ## Problema e recomendação
 
@@ -8,7 +8,7 @@ Hoje, se a cópia de `jokertask` muda para JokerTask e ativa uma venv, as duas m
 
 Recomendo **duas pastas, um bloqueio e uma seleção por chamada**. A pasta determina o modo. Uma função voluntária deixa a decisão com o Python em primeiro plano. Para o modo comum o Python continua até o interpretador. Só para o modo persistente entrega uma cópia completa por um arquivo privado já desvinculado. O Bash espera sucesso antes de fazer `source`. Esse é o desenho mais simples entre os avaliados que mantém os canais livres, distingue todos os estados de saída e permite descartar uma entrega parcial.
 
-### Pontos de extensão observados
+### Pontos de extensão observados na base original
 
 - [main](../../rices/__main__.py) separa o primeiro token antes de argparse e passa o restante intacto a `execution.run`. As opções novas podem ocupar a posição de opção sem reservar nomes.
 - [run e _interpreter](../../rices/execution.py) usam o prefixo de 4096 bytes, reposicionam a cópia, restauram sinais e chamam `execv` com o descritor via procfs. Extrair internamente o caminho de execução que recebe a abertura já selecionada evita repetir a busca.
@@ -118,14 +118,14 @@ Falhas de seleção, transporte ou validação devem ter diagnóstico do Rices e
 
 ## Implementação posterior e testes de aceite
 
-Somente após aprovação, em incrementos que preservem a CLI instalada e os testes das três entregas. Não liberar cadastro persistente com execução convencional temporária.
+Executar conforme a autorização de cada incremento. Preservar a CLI instalada e os testes das três entregas. Não liberar cadastro persistente com execução convencional temporária.
 
 1. **Seleção privada e bloqueio.** Estender [test_storage](../../tests/test_storage.py) antes de alterar a resolução. Cobrir árvore antiga sem migração, primeira criação simultânea, pasta ausente ou insegura, links, nomes NFC equivalentes, duplicata externa, listagem concorrente, remoção seguida de recriação em outro modo e trava liberada com consumidor parado. Verificar os dois sentidos de troca com barreiras determinísticas.
 2. **Gerenciamento e recusa segura.** Entregar juntos add persistente e recusa sem integração. Estender [CLI](../../tests/test_cli.py), [update](../../tests/test_update_cli.py) e [remove](../../tests/test_remove_cli.py). Comparar bytes e canais, ordem e TAB, nome init, vazios, NUL tardio, CR, limites de shebang e opções incompatíveis. Simular escrita falha e publicação interrompida. Confirmar por teclado, cancelar, EOF, Ctrl+C e trocar o alvo durante a espera. Marcadores devem permanecer ausentes.
 3. **Despacho e função como conjunto.** Estender [execução](../../tests/test_execution_cli.py) e testar a função emitida pela CLI instalada em Bash limpo com HOME e XDG descartáveis. Comparar com e sem função, TTY, stdin, stdout binário, stderr, sinais, todos os retornos críticos, argumentos vazios, glob literal, espaços, hífens, caracteres de comando e zero argumentos. Injetar prefixo válido seguido de falha, cabeçalho inválido, disco cheio, escrita curta, falhas de criação, abertura, unlink e fechamento. Testar arquivo maior que um pipe, sem LF final, FD 9 ocupado, recursão, traps, readonly, nocasematch e interrupções antes e durante source.
 4. **Jornada e documentação de uso.** Repetir os [ensaios](bash-experiments.md) com cadastro real sintético, inclusive ativação repetida, venv ausente, estado após retorno e confirmação de que arquivos pessoais permanecem intactos. Rodar suíte e cobertura do [mapa](../../DOCS-AGENTS.md#cli-e-testes) na venv. Medir custo por chamada e verificar ambiente compartilhado quando disponível. Atualizar ajuda, contratos e README apenas com comportamento aprovado e verificado.
 
-## Decisões para aprovação
+## Decisões submetidas na proposta original
 
 1. Aprovar a diferença pública da tabela, inclusive nomes dos modos, TAB, aviso de remoção e ausência de conversão direta.
 2. Aprovar a lista restrita de shebangs, varredura integral para NUL e validação em três momentos.
