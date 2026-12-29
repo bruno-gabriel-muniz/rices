@@ -139,3 +139,21 @@ def test_concurrent_updates(monkeypatch, source):
     with ThreadPoolExecutor(2) as pool:
         winner, = filter(None, pool.map(update, (source, other)))
     assert cli("read", "café quente") == winner.read_bytes()
+
+
+def test_interruption_during_link_cleans_temporary_copy(monkeypatch, source, library):
+    from rices import storage
+
+    original = source.read_bytes()
+    source.write_bytes(b"replacement")
+    link = storage.os.link
+
+    def link_then_interrupt(*args, **kwargs):
+        link(*args, **kwargs)
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(storage.os, "link", link_then_interrupt)
+    with pytest.raises(KeyboardInterrupt):
+        storage.update("café quente", source)
+    assert (library / "café quente").read_bytes() == original
+    assert list(library.iterdir()) == [library / "café quente"]

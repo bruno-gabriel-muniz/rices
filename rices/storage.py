@@ -150,12 +150,14 @@ def update(name: str, source: str) -> None:
             _require_current(directory, name, version)
             # Leading hyphens are invalid registration names.
             pending = f"-update-{uuid.uuid4().hex}"
-            os.link(f"/proc/self/fd/{fd}", pending, dst_dir_fd=directory)
             try:
+                os.link(f"/proc/self/fd/{fd}", pending, dst_dir_fd=directory)
                 os.replace(pending, name, src_dir_fd=directory, dst_dir_fd=directory)
             except BaseException:
                 try:
-                    os.unlink(pending, dir_fd=directory)
+                    entry = os.stat(pending, dir_fd=directory, follow_symlinks=False)
+                    if os.path.samestat(entry, os.fstat(fd)):
+                        os.unlink(pending, dir_fd=directory)
                 except OSError:
                     pass  # Preserve the publication error if cleanup fails.
                 raise
