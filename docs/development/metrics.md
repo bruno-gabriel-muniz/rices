@@ -103,7 +103,7 @@ A leitura é local, limitada ao arquivo identificado e a 64 MiB, e persiste some
 
 ### Validação no Rices
 
-Use `python3 scripts/test-metrics.py` e confira o ciclo de início, consulta, encerramento e relatório em um checkout descartável. Registre revisão e mudanças locais junto aos resultados. Ainda não há cobertura do produto, CI ou rotina de diagnóstico. Mantenha indicadores sem fonte indisponíveis.
+Use `python3 scripts/test-metrics.py` e confira o ciclo de início, consulta, encerramento e relatório em um checkout descartável. Para clonar entre sistemas de arquivos distintos, use `git clone --no-hardlinks` com um destino temporário. Registre revisão e mudanças locais junto aos resultados. Ainda não há cobertura do produto, CI ou rotina de diagnóstico. Mantenha indicadores sem fonte indisponíveis.
 
 ## Comparar e receber feedback
 
@@ -140,10 +140,10 @@ Use notas inteiras de 1 a 5 para facilidade de uso e aderência. Feedback é opc
 
 ## Verificar e resumir uma tarefa
 
-Confira no JSON privado se `baseline` foi persistida no início. Se houver falha,
+Confira no JSON privado se `evidence.baseline` contém a referência inicial. As sessões são indexadas pelo ID em `sessions`. Se houver falha,
 diagnostique com `collect` da fase correspondente enquanto a sessão estiver aberta.
 Após os commits, finalize com `--capture-rollout` e um `--commit HASH` por commit
-atribuível. Leia o resumo da tarefa inteira e confira `usage`, horários e deltas
+atribuível. Leia o resumo da tarefa inteira e confira `evidence.usage`, horários e deltas
 por fluxo. Entrada sem cache é entrada menos cache. O total soma entrada e saída
 uma vez, com raciocínio já incluído na saída.
 
