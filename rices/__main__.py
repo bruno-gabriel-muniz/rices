@@ -19,9 +19,12 @@ def main() -> int:
     commands.add_parser("list", help="list stored script names")
     read = commands.add_parser("read", help="write a stored script to stdout")
     read.add_argument("name")
+    update = commands.add_parser("update", help="replace a stored copy")
+    update.add_argument("name")
+    update.add_argument("file")
     argv = sys.argv[1:]
     script_call = bool(argv) and not argv[0].startswith("-") and argv[0] not in {
-        "add", "list", "read",
+        "add", "list", "read", "update",
     }
     args = None if script_call else parser.parse_args(argv)
 
@@ -30,6 +33,8 @@ def main() -> int:
             return execution.run(argv[0], argv[1:])
         if args.command == "add":
             storage.add(args.name, args.file)
+        elif args.command == "update":
+            storage.update(args.name, args.file)
         elif args.command == "list":
             for name in storage.names():
                 sys.stdout.buffer.write(name.encode("utf-8") + b"\n")

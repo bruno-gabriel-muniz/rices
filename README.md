@@ -2,7 +2,7 @@
 
 O Rices guarda cópias privadas de scripts no Linux. Você pode cadastrar um arquivo, listar os nomes, recuperar o conteúdo e executar a cópia pelo nome de qualquer diretório. A cópia continua disponível se você editar, mover ou apagar o original. Só o arquivo indicado é copiado.
 
-**Segunda entrega de desenvolvimento.** A execução ocorre ao chamar explicitamente um cadastro pelo nome. Atualização, remoção e integração persistente com Bash ficam para etapas futuras.
+**Terceira entrega de desenvolvimento.** Você também pode atualizar uma cópia existente. A remoção exige confirmação explícita. A integração persistente com Bash fica para uma etapa futura.
 
 ## Preparar o ambiente
 
@@ -74,6 +74,12 @@ A chamada em Bash imprime `Olá, Bruno!`. A chamada em Python imprime `['pasta c
 O interpretador vem do shebang. Para texto sem shebang o Rices usa `/bin/bash`. A chamada ocorre no seu diretório atual, com seu ambiente e os mesmos canais de entrada, saída e erro. O Rices devolve o estado de saída do programa iniciado, inclusive se o script retornar 1 ou 2. Antes de iniciar o interpretador, usa 1 para falhas operacionais, como cadastro ausente ou interpretador inacessível, e 2 para nome ou sintaxe inválidos. Quando o shebang delega a seleção ao `env`, este costuma retornar 127 para um programa ausente e 126 quando o encontra mas não consegue iniciá-lo. Veja os [detalhes e limites de execução](docs/development/contracts.md#segunda-entrega-aprovada).
 
 Scripts rodam com seus privilégios e podem modificar arquivos e acessar recursos disponíveis no ambiente. Inspecione a cópia com `rices read NOME` quando precisar verificar seu conteúdo. Alterações de diretório e de variáveis dentro do script ficam no processo executado e em seus descendentes. A integração persistente com o Bash que iniciou o Rices pertence à etapa 4.
+
+## Atualizar um cadastro
+
+Para substituir a cópia de `meu projeto`, use `rices update "meu projeto" ./novo.sh`. O comando aceita as mesmas origens de `add`, mantém o nome e o modo privado 0600 e retorna em silêncio. Ele só publica a cópia após preparar todos os bytes. Use `rices read "meu projeto"` para conferir o conteúdo e `rices "meu projeto"` para executá-lo explicitamente.
+
+Chamadas que já abriram a versão antiga podem terminá-la. Novas chamadas abrem a cópia publicada. Se outro processo do Rices mudar o cadastro durante a preparação, a atualização falha. Consulte as [garantias e limites do armazenamento](docs/development/contracts.md#terceira-entrega-aprovada).
 
 ## Desenvolvimento
 

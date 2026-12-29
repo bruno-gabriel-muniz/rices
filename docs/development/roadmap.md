@@ -33,7 +33,7 @@ Começar com uma biblioteca vazia. Cadastrar dois nomes, incluindo um com espaç
 
 Na [jornada da CLI](../../tests/test_execution_cli.py), apagar a origem e chamar a cópia de outra pasta. Conferir os argumentos, a leitura de stdin, o diretório e o ambiente em stdout, o aviso em stderr e o retorno 7. Cobrir a validação do cadastro e do shebang, falhas de intérprete e interrupção em terminal.
 
-### 3. Atualizar e remover
+### 3. Atualizar e remover — atualização concluída
 
 Ler a nova origem antes da troca. Gravar em arquivo temporário no mesmo sistema de arquivos e publicar por substituição atômica, preservando o modo do cadastro. Verificar leitura nova sem execução. Simular falha de gravação e origem ausente ou ilegível e confirmar que a versão anterior segue utilizável. Recusar ambas as operações para nomes ausentes.
 

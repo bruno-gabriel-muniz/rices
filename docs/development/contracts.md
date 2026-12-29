@@ -27,6 +27,16 @@ O armazenamento abre e valida o cadastro por descritor com as mesmas regras da l
 
 O Rices retorna 1 e escreve em stderr se a preparação falhar, inclusive para shebang inválido, cadastro ausente ou inseguro, erro de leitura ou erro ao iniciar diretamente o interpretador. Nome ou sintaxe inválidos retornam 2. Um SIGINT tratado pelo Rices durante a preparação retorna 130. Após a substituição do processo, a saída, o estado e os sinais são do programa iniciado. Quando o interpretador direto é `env`, a resolução do programa delegado e seus diagnósticos ficam a cargo dele. GNU `env` usa 127 quando não encontra o programa, 126 quando o encontra mas não consegue iniciá-lo e 125 para falhas do próprio `env`. Terminação por sinal é apresentada conforme o chamador, por exemplo 130 pelo Bash para SIGINT.
 
+## Terceira entrega aprovada
+
+O [pedido](../prompts/2026-12-29-terceira-entrega.md) aprova `rices update NAME FILE`. Ele exige um cadastro válido e aplica as mesmas regras de origem de `add`. Preserva o nome, o modo 0600 e todos os bytes novos, inclusive se o conteúdo for idêntico. A origem fica intacta. Sucesso retorna 0 sem saída ou confirmação. Falhas operacionais retornam 1 e nome ou sintaxe inválidos retornam 2. O comando realiza apenas operações de armazenamento.
+
+`add` e `update` preparam a cópia anônima no mesmo volume. Na publicação, `add` usa o link direto sem sobrescrever e `update` usa um link temporário com hífen inicial seguido de substituição atômica. Esse nome é inválido como cadastro. Falhas anteriores à troca preservam a cópia registrada e a limpeza do link é tentada em caso de falha. Uma interrupção abrupta pode deixar o link inválido no diretório.
+
+Entre processos cooperativos, o Rices usa `flock` no diretório de scripts durante a publicação e um bloqueio compartilhado durante a listagem ou abertura validada. A cópia é preparada fora do bloqueio. Antes de publicar, `update` compara a entrada atual com a versão selecionada. O descritor mantido aberto evita reuso do inode nesse intervalo. Se a entrada mudou, a operação falha e pode ser repetida após nova consulta. Leitura e execução mantêm o descritor selecionado e liberam o bloqueio antes de consumir o conteúdo. Novas aberturas observam a entrada vigente.
+
+Alterações externas feitas diretamente na biblioteca podem ignorar o bloqueio, inclusive entre a validação e a operação no diretório. Uma escrita externa no mesmo inode pode afetar descritores abertos. As regras de integridade reduzem a exposição a entradas inseguras, mas a biblioteca deve permanecer sob controle do proprietário.
+
 ## Revisão
 
 Ao revisar mensagens do terminal, confira se algum consumidor depende do texto, do canal de saída ou do código de retorno. Para mudar um contrato aprovado, siga esta sequência.
@@ -46,4 +56,4 @@ A ordem é a comparação de strings Unicode do Python após NFC. Rejeitam-se am
 
 Use caminhos absolutos sem `..`. No caminho padrão, a implementação segue links simbólicos nos componentes de `HOME`, inclusive no último. A abertura por descritor aplica O_NOFOLLOW a partir de `.local`. Com `XDG_DATA_HOME` absoluto, aplica O_NOFOLLOW desde a raiz. Recusa diretórios privados preexistentes de outro dono ou com modo diferente de 0700. A origem pode ter caminho relativo ao diretório de chamada. Seu componente final precisa ser arquivo regular direto.
 
-Exige sistema de arquivos Linux sensível à caixa, com permissões Unix, O_TMPFILE, links físicos e acesso a `/proc/self/fd`. O limite por nome é o do volume em bytes após NFC (frequentemente 255). A cópia anônima recebe os bytes e passa por flush e fsync antes de ganhar o nome por link sem substituição. Falha anterior à publicação descarta a cópia ao fechar. Não há garantia de instantâneo se outra aplicação editar a origem durante a cópia, nem de persistência da entrada de diretório após queda de energia.
+Exige sistema de arquivos Linux sensível à caixa, com permissões Unix, O_TMPFILE, flock, links físicos e acesso a `/proc/self/fd`. O limite por nome é o do volume em bytes após NFC (frequentemente 255). A cópia anônima recebe os bytes e passa por flush e fsync antes da publicação. Falha anterior à publicação descarta a cópia ao fechar. Não há garantia de instantâneo se outra aplicação editar a origem durante a cópia, nem de persistência da entrada de diretório após queda de energia.

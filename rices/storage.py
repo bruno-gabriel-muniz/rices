@@ -1,9 +1,11 @@
 """Private, byte-preserving script storage for Linux."""
 
+import fcntl
 import os
 import shutil
 import stat
 import unicodedata
+import uuid
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from typing import BinaryIO
@@ -87,23 +89,82 @@ def _regular(path, *, directory=None):
         yield stream
 
 
+@contextmanager
+def _locked(directory, mode=fcntl.LOCK_EX):
+    # Cooperating processes lock the directory inode without a separate lock file.
+    fcntl.flock(directory, mode)
+    try:
+        yield
+    finally:
+        fcntl.flock(directory, fcntl.LOCK_UN)
+
+
+@contextmanager
+def _prepared_copy(original, directory):
+    fd = os.open(".", os.O_TMPFILE | os.O_WRONLY, 0o600, dir_fd=directory)
+    with os.fdopen(fd, "wb") as copy:
+        os.fchmod(fd, 0o600)
+        shutil.copyfileobj(original, copy)
+        copy.flush()
+        os.fsync(fd)
+        yield fd
+
+
 def add(name: str, source: str) -> None:
     name = normalize(name)
     with _regular(source) as original, _library(create=True) as directory:
-        # No directory entry exists until link succeeds. Closing discards failures.
-        fd = os.open(".", os.O_TMPFILE | os.O_WRONLY, 0o600, dir_fd=directory)
-        with os.fdopen(fd, "wb") as copy:
-            os.fchmod(fd, 0o600)
-            shutil.copyfileobj(original, copy)
-            copy.flush()
-            os.fsync(fd)
+        with _prepared_copy(original, directory) as fd, _locked(directory):
             os.link(f"/proc/self/fd/{fd}", name, dst_dir_fd=directory)
+
+
+@contextmanager
+def _selection(name):
+    with _library() as directory, ExitStack() as stack:
+        with _locked(directory, fcntl.LOCK_SH):
+            script = stack.enter_context(_regular(name, directory=directory))
+            version = os.fstat(script.fileno())
+        # Keep the inode alive so it cannot be reused while checking the selection.
+        yield directory, script, version
+
+
+def _require_current(directory, name, version):
+    message = "stored script changed or disappeared"
+    try:
+        current = os.stat(name, dir_fd=directory, follow_symlinks=False)
+    except FileNotFoundError as error:
+        raise OSError(message) from error
+    if not _registered(current) or (
+        current.st_dev, current.st_ino, current.st_ctime_ns
+    ) != (version.st_dev, version.st_ino, version.st_ctime_ns):
+        raise OSError(message)
+
+
+def update(name: str, source: str) -> None:
+    name = normalize(name)
+    with _selection(name) as (directory, _, version), ExitStack() as stack:
+        try:
+            original = stack.enter_context(_regular(source))
+        except FileNotFoundError as error:
+            raise OSError("source file not found") from error
+        with _prepared_copy(original, directory) as fd, _locked(directory):
+            _require_current(directory, name, version)
+            # Leading hyphens are invalid registration names.
+            pending = f"-update-{uuid.uuid4().hex}"
+            os.link(f"/proc/self/fd/{fd}", pending, dst_dir_fd=directory)
+            try:
+                os.replace(pending, name, src_dir_fd=directory, dst_dir_fd=directory)
+            except BaseException:
+                try:
+                    os.unlink(pending, dir_fd=directory)
+                except OSError:
+                    pass  # Preserve the publication error if cleanup fails.
+                raise
 
 
 def names() -> list[str]:
     result = []
     try:
-        with _library() as directory:
+        with _library() as directory, _locked(directory, fcntl.LOCK_SH):
             for entry in os.listdir(directory):
                 try:
                     if normalize(entry) != entry:
@@ -121,7 +182,7 @@ def names() -> list[str]:
 @contextmanager
 def open_script(name: str):
     name = normalize(name)
-    with _library() as directory, _regular(name, directory=directory) as script:
+    with _selection(name) as (_, script, _):
         yield script
 
 
