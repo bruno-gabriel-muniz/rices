@@ -11,6 +11,18 @@ Leia apenas a linha da tarefa e o AGENTS.md mais próximo dos arquivos afetados.
 | Localizar um pedido | [Histórico](docs/prompts/README.md) | Conferir o pedido no commit |
 | Escrever para pessoas | [Documentação](docs/development/writing.md) | Comandos, links e rótulos |
 
+## CLI e testes
+
+Prepare a [instalação editável](README.md#preparar-o-ambiente). A entrada `rices` e `python -m rices` usam [argparse](rices/__main__.py). Consulte o [contrato](docs/development/contracts.md) e o [empacotamento](pyproject.toml). Com a venv ativa, use `python -m pytest tests/test_cli.py` para as jornadas ou `python -m pytest` para a suíte inteira.
+
+Para medir linhas e ramificações incluindo os processos da CLI, execute da raiz em uma venv com o extra test. A combinação reúne os arquivos da execução paralela. Use um checkout sem fragmentos de medições anteriores.
+
+```bash
+python -m coverage run -m pytest -q
+python -m coverage combine
+python -m coverage report -m
+```
+
 ## Escopo atual
 
 O [plano](docs/development/roadmap.md) separa requisitos das opções técnicas. O armazenamento em [rices/storage.py](rices/storage.py) implementa a biblioteca privada. Teste com `.venv/bin/python -m pytest tests/test_storage.py`.

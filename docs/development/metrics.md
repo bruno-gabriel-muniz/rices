@@ -103,7 +103,7 @@ A leitura é local, limitada ao arquivo identificado e a 64 MiB, e persiste some
 
 ### Validação no Rices
 
-Use `python3 scripts/test-metrics.py` e confira o ciclo de início, consulta, encerramento e relatório em um checkout descartável. Para clonar entre sistemas de arquivos distintos, use `git clone --no-hardlinks` com um destino temporário. Registre revisão e mudanças locais junto aos resultados. Ainda não há cobertura do produto, CI ou rotina de diagnóstico. Mantenha indicadores sem fonte indisponíveis.
+Use `python3 scripts/test-metrics.py` e confira o ciclo de início, consulta, encerramento e relatório em um checkout descartável. Para clonar entre sistemas de arquivos distintos, use `git clone --no-hardlinks` com um destino temporário. Registre revisão e mudanças locais junto aos resultados. Para a cobertura local do produto, consulte o [mapa](../../DOCS-AGENTS.md#cli-e-testes). Ainda não há CI. Mantenha indicadores sem fonte indisponíveis.
 
 ## Comparar e receber feedback
 

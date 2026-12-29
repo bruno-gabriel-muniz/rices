@@ -1,10 +1,10 @@
 # Plano inicial do Rices
 
-O repositório começou vazio. O [pedido de Bruno](../prompts/2026-12-29-rices.md) define os resultados abaixo. Este plano incorpora as propostas do [planejamento complementar](../prompts/2026-12-29-planejamento.md). O armazenamento da etapa 1 tem testes isolados.
+O repositório começou vazio. O [pedido de Bruno](../prompts/2026-12-29-rices.md) define os resultados abaixo. Este plano incorpora as propostas do [planejamento complementar](../prompts/2026-12-29-planejamento.md). A [primeira entrega](../prompts/2026-12-29-primeira-entrega.md) está implementada e testada. Veja os [contratos vigentes](contracts.md).
 
 ## Interface solicitada
 
-| Chamada pretendida | Resultado esperado |
+| Chamada | Resultado esperado |
 | --- | --- |
 | `rices add "meu projeto" "./entrar.sh"` | Guardar uma cópia independente do arquivo. |
 | `rices list` | Mostrar todos os nomes cadastrados. |
@@ -15,19 +15,17 @@ O repositório começou vazio. O [pedido de Bruno](../prompts/2026-12-29-rices.m
 
 A unidade de cadastro é um arquivo. Dependências, caminhos e auxiliares ficam a cargo do autor. Remover ou substituir uma cópia não desfaz efeitos de execuções anteriores.
 
-## Propostas a validar antes de implementar
+## Decisões e propostas
 
-Python 3 com biblioteca padrão em Linux permite testar arquivos temporários e processos sem serviços externos. Bash atende aos dois usos iniciais, com custo de portabilidade para outros shells. Confirmar a versão mínima, o interpretador dos scripts e a distribuição do executável. A linguagem do coletor é independente dessa escolha.
+A etapa 1 usa Python 3.11+ e argparse no Linux. A interface e o armazenamento estão separados. Pytest e coverage são ferramentas de desenvolvimento. O empacotamento local usa pyproject.toml.
 
-- O terminal distingue verbos e nomes, solicita confirmação e dirige diagnósticos a stderr com estado de erro. O armazenamento cuida das cópias e da integridade dos cadastros. A execução seleciona o modo e propaga o resultado. Essas responsabilidades podem compartilhar poucos módulos.
-- Usar uma biblioteca privada por usuário em `$XDG_DATA_HOME/rices`, com `$HOME/.local/share/rices` se a variável estiver vazia ou ausente. Definir o tratamento de XDG relativo. Restringir diretórios e arquivos ao proprietário. Em Distrobox com HOME compartilhado, conferir visibilidade nos dois ambientes e executar onde ocorreu a chamada.
-- Preservar espaços internos e acentos. Recusar nomes em branco, controles, prefixo de opção, barras, `.`, `..` e os cinco verbos. Decidir regras de caixa e normalização Unicode antes de detectar colisões. Aceitar caminhos na origem, tratar nomes como dados e impedir escapes por links na biblioteca.
+As etapas 2 a 5 seguem propostas. Confirmar o interpretador dos scripts, a propagação de resultados, a integração opcional com Bash e a distribuição. Em Distrobox com HOME compartilhado, verificar visibilidade e execução no ambiente da chamada.
 
-## Entregas e testes futuros
+## Entregas e testes
 
 Usar HOME e XDG temporários, scripts sintéticos inofensivos e diretórios de trabalho distintos. Nunca usar scripts pessoais ou instaladores reais. Para cada falha, verificar diagnóstico, estado de saída e integridade dos arquivos.
 
-### 1. Cadastrar, listar e ler
+### 1. Cadastrar, listar e ler — concluída
 
 Começar com uma biblioteca vazia. Cadastrar dois nomes, incluindo um com espaço e acento. Conferir a lista completa em ordem e comparar a leitura byte a byte após editar, mover e apagar a origem. Usar um script que criaria um marcador e confirmar que ele nunca aparece. Testar duplicata com conteúdo diferente, arquivo ausente, nome inválido, link para fora e leitura de cadastro inexistente. Preservar os dados anteriores e verificar permissões.
 

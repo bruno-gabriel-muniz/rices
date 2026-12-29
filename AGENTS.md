@@ -96,7 +96,7 @@ Preserve confiança, configurações globais e trabalho local.
 ## Development Diagnostics
 
 - Confira Git e Python 3.11+ no Linux para o coletor. Consulte DOCS-AGENTS.md
-  antes de escolher verificações. Use a venv do projeto para os testes do armazenamento.
+  antes de escolher verificações. Use a venv do projeto para Pytest e cobertura da CLI.
 - Reuse results while the environment is unchanged. Distinguish host and
   container dependencies, report actionable blockers, and continue
   independent work. Use the checks in DOCS-AGENTS.md.

@@ -21,3 +21,6 @@ testpaths = ["tests"]
 source = ["rices"]
 branch = true
 patch = ["subprocess"]
+
+[project.scripts]
+rices = "rices.__main__:main"
