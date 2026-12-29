@@ -13,7 +13,7 @@ Leia apenas a linha da tarefa e o AGENTS.md mais próximo dos arquivos afetados.
 
 ## Escopo atual
 
-O [plano](docs/development/roadmap.md) separa requisitos das opções técnicas. Ainda não há código da CLI, contratos implementados, build, CI, pacote, testes funcionais ou cobertura do produto.
+O [plano](docs/development/roadmap.md) separa requisitos das opções técnicas. O armazenamento em [rices/storage.py](rices/storage.py) implementa a biblioteca privada. Teste com `.venv/bin/python -m pytest tests/test_storage.py`.
 
 - Em Linux, confira `git --version` e `python3 --version` (3.11+). Em `scripts/`, o coletor e seu adaptador usam a biblioteca padrão. Valide com `python3 scripts/test-metrics.py`. O [esquema](docs/development/metrics.schema.json) e a [licença MIT de origem](docs/development/metrics-LICENSE.txt) acompanham essas ferramentas.
 - Para documentação em `docs/`, confira os destinos dos links e use `git diff --check` e `git diff --cached --check`. Ao registrar pedidos, confira o arquivo com `git show HEAD:caminho`, substituindo caminho pelo nome relativo.

@@ -1,6 +1,6 @@
 # Rices — instruções de desenvolvimento
 
-O Rices está em planejamento. Confira o [mapa](DOCS-AGENTS.md) e o estado do
+O Rices está em desenvolvimento. Confira o [mapa](DOCS-AGENTS.md) e o estado do
 checkout antes de editar. Mantenha requisitos, propostas e comportamento
 verificado separados. Não implemente etapas futuras sem pedido correspondente.
 Trabalhe sozinho por padrão. Delegue somente com autorização. Prefira Astra
@@ -96,7 +96,7 @@ Preserve confiança, configurações globais e trabalho local.
 ## Development Diagnostics
 
 - Confira Git e Python 3.11+ no Linux para o coletor. Consulte DOCS-AGENTS.md
-  antes de escolher verificações. Não há diagnóstico ou build do produto.
+  antes de escolher verificações. Use a venv do projeto para os testes do armazenamento.
 - Reuse results while the environment is unchanged. Distinguish host and
   container dependencies, report actionable blockers, and continue
   independent work. Use the checks in DOCS-AGENTS.md.
@@ -150,7 +150,7 @@ Preserve confiança, configurações globais e trabalho local.
 ## Development environment
 
 Execute `python3 scripts/test-metrics.py` ao alterar a coleta. Para testes
-futuros da CLI, isole HOME e XDG e use só scripts sintéticos. Nunca execute
+da CLI, isole HOME e XDG e use só scripts sintéticos. Nunca execute
 scripts pessoais nem altere a inicialização do shell. Cadastro, atualização
 e leitura não executam o conteúdo. Remoção exige confirmação explícita.
 

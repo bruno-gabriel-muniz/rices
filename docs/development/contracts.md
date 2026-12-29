@@ -27,3 +27,11 @@ Ao revisar mensagens do terminal, confira se algum consumidor depende do texto, 
 
 Mantenha regras de negócio fora da apresentação. Use as fronteiras existentes.
 Evite criar módulos, serviços ou camadas sem uma necessidade concreta.
+
+## Implementação da biblioteca
+
+A ordem é a comparação de strings Unicode do Python após NFC. Rejeitam-se ambas as barras, controles Cc, substitutos Cs e separadores de linha e parágrafo. Entradas ocultas válidas contam como nomes. A biblioteca é dedicada ao Rices. Um arquivo regular do proprietário com modo 0600, um único link e nome canônico válido é um cadastro, mesmo se colocado ali manualmente.
+
+Use caminhos absolutos físicos, sem `..` ou links na hierarquia de dados. Se `/home` for um link, use o caminho físico em XDG_DATA_HOME. A implementação abre cada diretório por descritor com O_NOFOLLOW. Recusa diretórios privados preexistentes de outro dono ou com modo diferente de 0700. A origem pode ter caminho relativo ao diretório de chamada. Seu componente final precisa ser arquivo regular direto.
+
+Exige sistema de arquivos Linux sensível à caixa, com permissões Unix, O_TMPFILE, links físicos e acesso a `/proc/self/fd`. O limite por nome é o do volume em bytes após NFC (frequentemente 255). A cópia anônima recebe os bytes e passa por flush e fsync antes de ganhar o nome por link sem substituição. Falha anterior à publicação descarta a cópia ao fechar. Não há garantia de instantâneo se outra aplicação editar a origem durante a cópia, nem de persistência da entrada de diretório após queda de energia.

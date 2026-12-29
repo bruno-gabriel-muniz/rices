@@ -5,3 +5,13 @@
 # Codex local
 /docs/.gallery/
 /scripts/__pycache__/
+
+# Python
+/.venv/
+__pycache__/
+.pytest_cache/
+.coverage
+.coverage.*
+*.egg-info/
+/build/
+/dist/

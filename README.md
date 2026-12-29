@@ -2,7 +2,7 @@
 
 O Rices será uma ferramenta de terminal para guardar scripts do usuário e chamá-los pelo nome a partir de qualquer diretório. A cópia deverá continuar disponível mesmo que o arquivo original seja alterado, movido ou apagado.
 
-**Em planejamento.** Ainda não há executável, instalação ou comandos disponíveis.
+**Em desenvolvimento.** A biblioteca privada está em teste. A interface de terminal ainda está em construção.
 
 Os primeiros usos previstos são instalar dependências de desenvolvimento e entrar em um projeto com o ambiente virtual ativo. O segundo depende de integração com o shell atual.
 

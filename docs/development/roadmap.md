@@ -1,6 +1,6 @@
 # Plano inicial do Rices
 
-O repositório começou vazio. O [pedido de Bruno](../prompts/2026-12-29-rices.md) define os resultados abaixo. Este plano incorpora as propostas do [planejamento complementar](../prompts/2026-12-29-planejamento.md). Nenhuma etapa funcional foi implementada ou testada.
+O repositório começou vazio. O [pedido de Bruno](../prompts/2026-12-29-rices.md) define os resultados abaixo. Este plano incorpora as propostas do [planejamento complementar](../prompts/2026-12-29-planejamento.md). O armazenamento da etapa 1 tem testes isolados.
 
 ## Interface solicitada
 
