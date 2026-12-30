@@ -37,6 +37,12 @@ def prepare(home, create):
     require(path.is_absolute() and ":" not in str(path) and str(path).isprintable(),
             "Unsupported HOME path")
     inspect(path, stat.S_ISDIR)
+    data = Path(os.environ.get("XDG_DATA_HOME", ""))
+    if data.is_absolute():
+        library = (data / "rices").resolve()
+        parent = path / ".local/opt/rices"
+        require(not (library.is_relative_to(parent) or parent.is_relative_to(library)),
+                "Installation and script library paths overlap")
     for name in (".local", "opt", "rices"):
         path /= name
         if create:

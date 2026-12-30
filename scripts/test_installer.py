@@ -251,3 +251,21 @@ exec /usr/bin/python3 "$@"
     flag.touch()
     assert BASE.encode() in command("check")
     removal(b"yes\n", success=True)
+
+
+def test_library_overlap(home, wheels, monkeypatch):
+    monkeypatch.setenv("XDG_DATA_HOME", str(home / ".local/opt"))
+    assert b"library" in command("install", "--wheel", wheels[0], fails=True)
+    assert not (home / ".local").exists()
+
+
+def test_unsafe_directories(home, wheels):
+    parent = home / ".local"
+    parent.mkdir()
+    parent.chmod(0o777)
+    command("install", "--wheel", wheels[0], fails=True)
+    assert not list(parent.iterdir())
+    parent.chmod(0o700)
+    (parent / "opt").symlink_to(home)
+    command("install", "--wheel", wheels[0], fails=True)
+    assert not (home / "rices").exists()

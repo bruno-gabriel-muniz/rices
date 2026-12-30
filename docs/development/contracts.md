@@ -108,3 +108,5 @@ O [pedido](../prompts/instalador.md) acrescenta uma interface operacional Bash i
 `update` exige os argumentos de instalação e uma seleção existente. `rollback` e `uninstall` aceitam os argumentos de diagnóstico. A troca de link é atômica no mesmo diretório. Cada versão guarda sua predecessora. A remoção exige `yes` seguido de Enter e nova conferência de identidade e inventário sob bloqueio. A [jornada](../../scripts/test_installer.py) testa a troca durante a confirmação, preservação de cadastros e falhas antes da seleção.
 
 A ausência isolada de `integration.bash` permite diagnosticar a CLI convencional com aviso. Só o diagnóstico da seleção corrente tolera essa ausência. O inventário continua obrigatório para alterar ou remover uma instalação.
+
+A raiz de instalação e a biblioteca precisam ser disjuntas. O instalador recusa sobreposição antes de criar diretórios, inclusive quando XDG_DATA_HOME aponta para `$HOME/.local/opt`.
