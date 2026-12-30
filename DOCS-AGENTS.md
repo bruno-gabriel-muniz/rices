@@ -13,6 +13,7 @@ Leia apenas a linha da tarefa e o AGENTS.md mais próximo dos arquivos afetados.
 | Validar instalador | [Bash](install.sh), [auxiliar](scripts/installer.py) e [contrato](docs/development/contracts.md#instalador-local-aprovado) | `bash -n install.sh`, ShellCheck quando disponível e `.venv/bin/python -m pytest -q scripts/test_installer.py` na venv de distribuição |
 | Validar portabilidade | [Matriz Linux](docs/development/portability.md) | Wheel fora do checkout, suíte em primeiro plano e [ensaio compartilhado](docs/development/portability.md#repetir-o-compartilhamento) |
 | Avaliar consumo | [Métricas](docs/development/metrics.md) | python3 scripts/test-metrics.py |
+| Revisar a preparação para 0.1.0 | [Auditoria independente](docs/development/audit-0.1.0.md) | Parecer sobre `a15fa27` e critérios para a candidata |
 | Localizar um pedido | [Histórico](docs/prompts/README.md) | Conferir o pedido no commit |
 | Escrever para pessoas | [Documentação](docs/development/writing.md) | Comandos, links e rótulos |
 

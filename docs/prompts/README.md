@@ -36,4 +36,4 @@ O [pedido de importação do kit 1.0](2026-12-29-importar.md) foi preservado int
 
 [Preparação para auditoria](pre-auditoria.md) de 2026-12-30, pedido integral da conversa sem cortes ou anexos. Autoriza MIT, PEP 639 e ensaio real com a caixa existente sobre `f653c36`. Pedido em `7908890`, licença em `0e40acb`, correção em `6103170`, ajuste Bash em `9ee0061`, build em `e267a6c` e testes em `f3dcbf6`. Concluída com [matriz](../development/portability.md#preparação-para-auditoria) e [guia](../instalacao.md).
 
-[Auditoria independente para 0.1.0](auditoria.md) de 2026-12-30, pedido integral da conversa sem cortes ou anexos. Avaliação documental e experimental de `a15fa27` em andamento, sem autorização para correções ou publicação.
+[Auditoria independente para 0.1.0](auditoria.md) de 2026-12-30, pedido integral da conversa sem cortes ou anexos. Pedido em `2817784`. Avaliação de `a15fa27` concluída no [relatório](../development/audit-0.1.0.md), sem correções ou publicação.
