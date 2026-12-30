@@ -6,7 +6,15 @@ O Rices guarda cópias privadas de scripts no Linux. Você pode cadastrar um arq
 
 ## Instalar para uso local
 
-Consulte o [guia de distribuição](docs/instalacao.md) para construir a wheel, instalar por usuário, atualizar e recuperar. Escolha um identificador por ambiente, mesmo entre duas caixas Ubuntu. Cada instalação tem sua própria venv e entrada no PATH. A biblioteca pode ser compartilhada.
+No Linux com Python 3.11+, [construa a wheel](docs/instalacao.md#construir-a-wheel) ou use uma cópia local confiável. Na raiz do repositório, escolha um nome por ambiente e ajuste o arquivo. Depois de instalar, selecione o comando no terminal atual.
+
+```bash
+bash install.sh install --env bazzite-pc --wheel dist/rices-0.1.0.dev0-py3-none-any.whl &&
+export PATH="$HOME/.local/opt/rices/bazzite-pc/current/bin:$PATH" &&
+bash install.sh check --env bazzite-pc
+```
+
+Cada ambiente tem uma venv própria. A biblioteca pode ser compartilhada. O [guia](docs/instalacao.md) explica como escolher o Python, diagnosticar, atualizar, recuperar e desinstalar.
 
 Confira `type -a rices` e as dependências dos scripts em cada ambiente. No Bash 5.2.21 e 5.2.37, uma falha sob `set -e` durante a carga pode gerar avisos adicionais. Veja a [matriz Linux](docs/development/portability.md).
 

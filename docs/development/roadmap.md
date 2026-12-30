@@ -23,7 +23,7 @@ A etapa 2 usa o shebang ou Bash padrão e substitui o processo da CLI pelo inter
 
 ## Entregas e testes
 
-Usar HOME e XDG temporários, scripts sintéticos inofensivos e diretórios de trabalho distintos. Nunca usar scripts pessoais ou instaladores reais. Para cada falha, verificar diagnóstico, estado de saída e integridade dos arquivos.
+Usar HOME e XDG temporários, scripts sintéticos inofensivos e diretórios de trabalho distintos. Nunca usar scripts pessoais ou instalações permanentes. Para cada falha, verificar diagnóstico, estado de saída e integridade dos arquivos.
 
 ### 1. Cadastrar, listar e ler — concluída
 
@@ -47,10 +47,10 @@ O [pedido final](../prompts/2026-12-29-integracao.md) completa despacho e ativa�
 
 ### 5. Distribuição local — concluída
 
-O [guia](../instalacao.md) descreve construção, instalação em venv dedicada por ambiente, seleção pelo PATH, troca manual de instalação, recuperação e desinstalação. A [jornada isolada](../../scripts/test_distribution.py) verifica os dois modos, a biblioteca compartilhada e falhas. Veja as [limitações do ensaio](portability.md#distribuição-local).
+A etapa validou construção, instalação em venv dedicada por ambiente, seleção pelo PATH, troca manual de instalação, recuperação e desinstalação. A [jornada isolada](../../scripts/test_distribution.py) verifica os dois modos, a biblioteca compartilhada e falhas. Veja as [limitações do ensaio](portability.md#distribuição-local).
 
-### Próxima etapa proposta
+### 6. Instalador Bash — concluída
 
-Avaliar um instalador Bash que reserve destinos exclusivos, confira dependências e conflitos e valide a instalação candidata antes de orientar a seleção. A implementação exige pedido próprio.
+O [instalador](../../install.sh) usa a distribuição local da etapa 5. O [guia](../instalacao.md) explica diagnóstico, seleção atômica, recuperação e remoção confirmada. A [jornada](../../scripts/test_installer.py) exercita os dois modos e conflitos sem alterar instalações pessoais. Downloads e atualização automática continuam fora do escopo.
 
 A primeira versão de automações comuns cobre as etapas 1 a 3. Ficam fora do escopo inicial geração por IA, GUI, sincronização remota, histórico de versões e execução automática em outros ambientes.

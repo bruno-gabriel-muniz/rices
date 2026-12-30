@@ -98,7 +98,7 @@ No ensaio real, a caixa consultou e atualizou a cópia do host e observou a remo
 | Venv dedicada | Uma por ambiente, bin no PATH da sessão ou caminho absoluto, requer venv e instalador | Trocar a wheel ou recriar a venv. Remover só o ambiente dedicado. Pouca manutenção no projeto |
 | pipx | Isolamento por aplicação, exige pipx e diretório de comandos no PATH | Gerencia reinstalação e remoção. Separar destinos no HOME comum |
 | uv tool | Isolamento por ferramenta, requer uv e seleção de Python e PATH | Gerencia substituição e remoção. Separar ferramentas e entradas entre host e caixa |
-| Instalador Bash opcional | Poderia conferir requisitos e orientar o PATH | Maior custo de testar conflitos, atualização, reversão e remoção segura |
+| Instalador Bash | A etapa 6 verifica a wheel local e publica current | Atualização em venv nova, recuperação da predecessora e remoção por inventário |
 
 A etapa 5 adotou wheel local com venv dedicada. pipx e uv tool continuam sem ensaio.
 
@@ -116,4 +116,14 @@ bwrap --unshare-net --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --chmod 1
 
 As duas instalações simulam host e caixa com o mesmo Python e HOME. O ensaio usou pip interno e pip externo com --python em venv criada sem pip. O segundo caminho evita ensurepip. Não houve novo ensaio em Distrobox real, ASDF ou Python compilado sem ensurepip. Para incompatibilidade, o teste altera Requires-Python em uma cópia descartável. A interrupção por SIGTERM ocorre entre criação da venv e instalação, antes de trocar o PATH. A falha de instalação usa wheels ausente, inválida e incompatível. O teste de permissão exige usuário sem privilégios.
 
-A jornada compara nomes, modos e hashes da biblioteca, da segunda instalação e do projeto. Eventos sintéticos distinguem execução explícita de efeitos indevidos. O cache de ferramentas fica fora do HOME de teste, pois pip pode não criar .cache. O [guia](../instalacao.md) explica a recuperação manual. A suíte funcional e a do coletor são independentes.
+A jornada compara nomes, modos e hashes da biblioteca, da segunda instalação e do projeto. Eventos sintéticos distinguem execução explícita de efeitos indevidos. O cache de ferramentas fica fora do HOME de teste, pois pip pode não criar .cache. O [guia](../instalacao.md) passou a orientar o uso do instalador na etapa 6. A suíte funcional e a do coletor são independentes.
+
+## Instalador Bash
+
+No mesmo host, em 2026-12-30, Bash 5.3.15 e Python 3.15.3, código de `93afaa5` com README atualizado para o build final. Repita o comando Bubblewrap acima com `scripts/test_installer.py scripts/test_distribution.py`. A [suíte do instalador](../../scripts/test_installer.py) reutiliza as duas wheels e a biblioteca sintética. Ela cobre os dois caminhos de pip, indisponibilidade simulada de ferramentas, sinal durante atualização, confirmação concorrente e recusa de arquivos estranhos. O HOME simbólico usa um link para o diretório temporário com espaços. A segunda instalação simula outra caixa. A matriz de outras versões, ASDF e Distrobox real não foi reexecutada para o instalador.
+
+A medição separada em Btrfs sob /var/tmp, com HOME e TMPDIR temporários, pip externo e venv sem pip, somou st_blocks × 512 sem seguir links. Wheel de 15.259 bytes, instalação de 147.456 bytes (144 KiB). A versão sintética +upgrade de 15.356 bytes levou o total a 286.720 bytes (280 KiB). O acréscimo persistente e o maior acréscimo observado na árvore temporária durante a atualização foram 139.264 bytes (136 KiB). Amostras com espera de 5 ms entre varreduras podem perder picos breves. Não use esses valores como mínimo de espaço livre. Blocos, compressão e versão do Python variam. A venv com pip interno pode ocupar muito mais.
+
+A contagem sem linhas vazias nem comentários de linha continua em 530 no produto. O instalador soma 213 linhas em install.sh e 213 no auxiliar Python. Os testes próprios somam 235 linhas além das funções compartilhadas. Bash controla argumentos, ferramentas, fluxo e confirmação. A biblioteca padrão trata ZIP, metadados, bloqueio por descritor, inventários e operações de arquivos. Isso mantém o instalador independente da versão instalada. Na regressão do diagnóstico, a ausência isolada do recurso Bash exigiu um teste próprio para distinguir aviso de falha da CLI. Mantenha também o teste de colisão de XDG antes de criar diretórios.
+
+Passaram 12 testes do instalador e 4 de distribuição juntos sem rede. Fora dessa suíte, passaram 217 testes funcionais, com 400/401 instruções e 115/116 ramos (99,61%), e 22 do coletor. `bash -n install.sh` passou. ShellCheck ausente no PATH. A cobertura Python do produto não mede o instalador.
