@@ -22,6 +22,7 @@ Medição de 2026-12-29 para o [pedido](../prompts/portabilidade.md). Linux x86_
 | ASDF, volumes sem distinção de caixa, NFS, outras arquiteturas | — | 14bb47a | Não verificado | Sem ensaio nesses ambientes |
 | Externa, Debian 13, autor | 3.12.16 / 5.2.37 | 2ab727c | Jornada funcional verificada | Wheel, instalação, dois cadastros, listagem e projeto com venv real, /tmp 1777. Sem resultado da suíte completa |
 | Externa, autor | mesmo relato | 2ab727c | Incompatibilidade confirmada | /tmp 0755 impede a chamada integrada conforme previsto |
+| Externa, Debian 13, [relato adicional](../prompts/distribuicao.md) | Bash 5.2.37 | sem Rices | Reprodução independente | Com set -e e arquivo contendo false, builtin source, source, command source e ponto emitiram pop_var_context e retornaram 1. Sem execução da suíte nesse ensaio |
 
 ## Ambiente e método
 
@@ -48,7 +49,7 @@ printf 'false\n' > falha
 bash --noprofile --norc -c 'set -e; f(){ builtin source ./falha; }; g(){ f; }; g'
 ```
 
-O Bash 5.2.21 emitiu duas mensagens pop_var_context. O mesmo ocorreu com source, command source e ponto. Depois do início do corpo valem os efeitos do Bash. Capturar stderr esconderia mensagens legítimas e condicionar source alteraria errexit. Preservamos o [contrato](contracts.md#quarta-entrega-aprovada) e o teste que exige stderr vazio. Verificar este caso em outros patches 5.2 antes de recomendar essa série sem ressalvas.
+O Bash 5.2.21 emitiu duas mensagens pop_var_context. O mesmo ocorreu com source, command source e ponto. Depois do início do corpo valem os efeitos do Bash. Capturar stderr esconderia mensagens legítimas e condicionar source alteraria errexit. Preservamos o [contrato](contracts.md#quarta-entrega-aprovada) e o teste que exige stderr vazio. O resultado local e o relato externo cobrem apenas 5.2.21 e 5.2.37.
 
 ## Repetir o compartilhamento
 
