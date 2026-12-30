@@ -171,3 +171,7 @@ A remoção apaga somente a cópia interna. O original, os outros cadastros e o 
 ## Desenvolvimento
 
 Com o ambiente ativo, rode `python -m pytest`. O [mapa](DOCS-AGENTS.md) explica a cobertura e os testes isolados. Consulte também o [plano de entregas](docs/development/roadmap.md) e o [histórico de pedidos](docs/prompts/README.md).
+
+## Licença
+
+O Rices é distribuído sob a [licença MIT](LICENSE), copyright 2026 bruno-gabriel-muniz. O coletor de métricas e seu adaptador mantêm a [licença de origem](docs/development/metrics-LICENSE.txt). Permanecem as [atribuições do Método Codex](DOCS-AGENTS.md) e as licenças próprias dos componentes de terceiros.
