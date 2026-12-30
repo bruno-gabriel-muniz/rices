@@ -169,12 +169,14 @@ def release(root, name, diagnostic=False):
     record = read(slot / MARK)
     require(record["id"] == key and record["root"] == identity(root), "Wrong release identity")
     actual = inventory(slot)
-    if diagnostic:
-        for entry in list(record["files"]):
-            if entry.endswith("/site-packages/rices/integration.bash") and entry not in actual:
-                del record["files"][entry]
-    require(record["files"] == actual, f"Unknown, missing or modified files in {slot}")
-    return record
+    expected = record["files"]
+    complete = expected == actual
+    if diagnostic and not complete:
+        expected = {entry: value for entry, value in expected.items()
+                    if not (entry.endswith("/site-packages/rices/integration.bash")
+                            and entry not in actual)}
+    require(expected == actual, f"Unknown, missing or modified files in {slot}")
+    return record, complete
 
 
 def publish(root, name, version, sha, old):
@@ -208,7 +210,7 @@ def removal_plan(root):
         if path.name in (MARK, "current"):
             continue
         require(re.fullmatch(SLOT, path.name), f"Unknown file or directory: {path}")
-        plan[path.name] = release(root, path.name)
+        plan[path.name], _ = release(root, path.name)
     require(active in plan, "Missing active release")
     token = hashlib.sha256(json.dumps([active, plan], sort_keys=True).encode()).hexdigest()
     return active, plan, token
@@ -253,8 +255,9 @@ def main(action, path, *args):
     elif action == "new":
         print(Path(tempfile.mkdtemp(prefix="release-", dir=path)).name)
     elif action == "verify":
-        record = release(path, args[0], args[1:] == ("check",))
-        print(record["version"], record["sha"], record["previous"])
+        record, complete = release(path, args[0], args[1:] == ("check",))
+        print("complete" if complete else "missing-bash",
+              record["version"], record["sha"], record["previous"])
     elif action == "remove":
         removal(path, *args)
     elif action == "select":

@@ -98,11 +98,11 @@ if sys.argv[3] != "check" and not resource.read_bytes().strip():
 print("Installed Python:", sys.version.split()[0], sys.executable)
 ' "$dir/venv" "$version" "${3-}" || return 1
     "$dir/bin/rices" --help >/dev/null || return 1
-    if ! "$dir/bin/rices" --init bash >/dev/null; then
-        [[ ${3-} == check ]] || return 1
+    if [[ ${3-} == check ]]; then
         printf 'Verified Rices %s CLI. Optional Bash integration.bash unavailable\n' "$version"
         return 0
     fi
+    "$dir/bin/rices" --init bash >/dev/null || return 1
     printf 'Verified Rices %s (%s), CLI and integration.bash\n' "$version" "$1"
 }
 
@@ -168,19 +168,37 @@ uninstall() {
 recoverable() {
     local details old_version
     details=$(helper verify "$root" "$previous") || return 1
-    read -r old_version _ <<< "$details"
+    read -r _ old_version _ <<< "$details"
+    if [[ $action == check ]]; then
+        printf 'Previous release integrity verified: %s\n' "$previous"
+    fi
     validate "$previous" "$old_version"
 }
 
 check() {
+    local mode=
     diagnose
-    validate "$active" "$installed" check || fail "Invalid current release"
+    cd /
+    [[ $integrity != missing-bash ]] || mode=check
+    validate "$active" "$installed" "$mode" || fail "Invalid current release"
+    if [[ $integrity == missing-bash ]]; then
+        printf '%s\n' 'Restore integration.bash from this exact installation and recheck, or install a trusted wheel with a new --env.' >&2
+    fi
     if [[ -z $previous ]]; then
         printf 'No previous release\n'
-    elif recoverable; then
-        printf 'Rollback available: %s\n' "$previous"
+    elif [[ ! -e $root/$previous && ! -L $root/$previous ]]; then
+        printf 'Rollback unavailable: recorded previous release is missing: %s. Recover from backup or use a new --env.\n' "$previous" >&2
     else
-        printf 'Warning: previous release unavailable\n' >&2
+        printf 'Previous release present: %s\n' "$previous"
+        if ! recoverable; then
+            printf 'Warning: previous release unavailable for rollback. Recover from backup or use a new --env.\n' >&2
+        elif [[ $integrity != complete ]]; then
+            printf 'Rollback unavailable: current release is incomplete.\n' >&2
+        elif [[ ! -w $root || -e $root/.next-$previous || -L $root/.next-$previous ]]; then
+            printf 'Rollback unavailable: cannot prepare selection in %s. Check permissions and inspect any .next-* residue.\n' "$root" >&2
+        else
+            printf 'Rollback available: %s\n' "$previous"
+        fi
     fi
 }
 
@@ -205,7 +223,7 @@ fi
 active=$(helper current "$root" "$action")
 if [[ -n $active ]]; then
     record=$(helper verify "$root" "$active" "$action")
-    read -r installed fingerprint previous <<< "$record"
+    read -r integrity installed fingerprint previous <<< "$record"
 fi
 # Run validation outside the source tree. Preserve the caller's PATH lookup.
 if [[ $action == check ]]; then

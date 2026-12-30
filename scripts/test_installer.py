@@ -168,9 +168,26 @@ def test_tampering(home, wheels):
     assert b"Unknown" in command("uninstall", fails=True)
     assert unknown.read_text() == "private"
     unknown.unlink()
-    (old / "venv/bin/python").unlink()
+    missing = home.parent / "previous"
+    old.rename(missing)
+    before = snapshot(home)
+    result = subprocess.run([*SCRIPT, "check", *ENV], capture_output=True, timeout=30)
+    assert result.returncode == 0, result
+    assert b"recorded previous release is missing" in result.stderr
+    assert b"Rollback available" not in result.stdout
     command("rollback", fails=True)
-    assert link.readlink() == target
+    assert snapshot(home) == before
+    missing.rename(old)
+    (old / "venv/bin/python").unlink()
+    before = snapshot(home)
+    result = subprocess.run([*SCRIPT, "check", *ENV], capture_output=True, timeout=30)
+    assert result.returncode == 0, result
+    assert b"Previous release present" in result.stdout
+    assert b"Previous release integrity verified" not in result.stdout
+    assert b"Rollback available" not in result.stdout
+    assert b"Unknown, missing or modified" in result.stderr
+    command("rollback", fails=True)
+    assert snapshot(home) == before and link.readlink() == target
     (link / "bin/rices").write_text("touch bad")
     command("check", fails=True)
     assert not (home / "bad").exists()
@@ -225,13 +242,41 @@ def test_lock_and_confirmation(home, wheels):
 def test_optional_resource(home, wheels):
     command("install", "--wheel", wheels[0])
     slot = home / ".local/opt/rices/host/current"
+    previous = slot.resolve()
+    command("update", "--wheel", wheels[1])
+    active = slot.readlink()
     resource, = (slot / "venv/lib").glob("python*/site-packages/rices/integration.bash")
-    resource.unlink()
+    saved = home.parent / "integration.bash"
+    resource.rename(saved)
     before = snapshot(home)
-    assert b"Optional Bash" in command("check")
-    assert snapshot(home) == before
+    result = subprocess.run([*SCRIPT, "check", *ENV], capture_output=True, timeout=30)
+    assert result.returncode == 0, result
+    assert b"Optional Bash" in result.stdout
+    assert b"script not found" not in result.stderr
+    assert b"Previous release integrity verified" in result.stdout
+    assert b"Rollback available" not in result.stdout
+    assert b"Rollback unavailable" in result.stderr
+    assert b"Restore integration.bash" in result.stderr
+    assert b"Unknown, missing or modified" in command("rollback", fails=True)
+    assert snapshot(home) == before and slot.readlink() == active
     select(slot)
     command("uninstall", fails=True)
+    assert snapshot(home) == before
+
+    saved.rename(resource)
+    pending = slot.parent / (".next-" + previous.name)
+    pending.symlink_to(previous.name)
+    before = snapshot(home)
+    result = subprocess.run([*SCRIPT, "check", *ENV], capture_output=True, timeout=30)
+    assert result.returncode == 0, result
+    assert b"Rollback available" not in result.stdout
+    assert b"cannot prepare selection" in result.stderr
+    command("rollback", fails=True)
+    assert snapshot(home) == before
+    pending.unlink()
+    assert b"Rollback available" in command("check")
+    command("rollback")
+    assert slot.resolve() == previous
 
 
 def test_missing_tools_and_bundled_pip(home, wheels, monkeypatch):

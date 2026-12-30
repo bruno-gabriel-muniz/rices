@@ -59,6 +59,8 @@ bash install.sh rollback --env bazzite-pc
 bash install.sh check --env bazzite-pc
 ```
 
+O `check` indica separadamente se a predecessora está presente, se o inventário dela foi conferido e se o rollback está disponível. Se faltar só `integration.bash` na ativa, o diagnóstico ainda confere a CLI convencional. Para recuperar o rollback, restaure o arquivo original da instalação a partir de uma cópia preservada que mantenha sua identidade e confira de novo. Recriar um arquivo com os mesmos bytes pode falhar pela diferença de inode. Se a integridade não puder ser restaurada, instale uma wheel confiável com outro `--env` e selecione o novo lançador no PATH.
+
 Cada recuperação segue mais um passo para trás, até a primeira versão. As versões permanecem no disco até a desinstalação. Reserve espaço para outra venv e temporários do pip a cada atualização. Depois de cada troca, abra um Bash limpo, selecione o PATH e recarregue a integração se usada. A função já carregada conserva sua implementação anterior.
 
 ## Desinstalar e reinstalar
