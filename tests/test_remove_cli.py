@@ -3,6 +3,7 @@ import select
 import signal
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -66,9 +67,17 @@ def test_unsafe_target_is_preserved(source, library):
     assert source.exists()
 
 
-def read_line_with_timeout(pipe):
-    assert select.select([pipe], [], [], 10)[0], "timed out waiting for CLI"
-    return pipe.readline()
+def read_line_with_timeout(pipe, deadline):
+    line = bytearray()
+    while not line.endswith(b"\n"):
+        remaining = deadline - time.monotonic()
+        assert remaining > 0 and select.select([pipe], [], [], remaining)[0], (
+            f"Timed out before complete CLI line: {bytes(line)!r}"
+        )
+        byte = os.read(pipe.fileno(), 1)
+        assert byte, f"CLI closed the pipe before complete line: {bytes(line)!r}"
+        line.extend(byte)
+    return bytes(line)
 
 
 @pytest.mark.parametrize("change", ["interrupt", "update", "remove", "readd"])
@@ -79,8 +88,9 @@ def test_confirmation_races(change, source, library):
         bufsize=0,
     ) as pending:
         try:
+            deadline = time.monotonic() + 10
             for line in PROMPT.splitlines(keepends=True):
-                assert read_line_with_timeout(pending.stderr) == line
+                assert read_line_with_timeout(pending.stderr, deadline) == line
             if change == "interrupt":
                 pending.send_signal(signal.SIGINT)
                 out, err = pending.communicate(timeout=10)
@@ -153,7 +163,7 @@ def test_open_execution_survives_mutation(command, source):
         bufsize=0,
     ) as running:
         try:
-            assert read_line_with_timeout(running.stdout) == b"ready\n"
+            assert read_line_with_timeout(running.stdout, time.monotonic() + 10) == b"ready\n"
             if command == "update":
                 source.write_bytes(b"printf 'new version\\n'\n")
                 cli("update", "café quente", source)

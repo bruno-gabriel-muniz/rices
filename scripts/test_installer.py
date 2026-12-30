@@ -1,9 +1,12 @@
 """Exercise the real installer in the distribution suite's disposable homes."""
 
+from contextlib import suppress
 import fcntl
 import os
+from select import select as wait_readable
 import signal
 import subprocess
+import time
 from zipfile import ZipFile
 
 import pytest
@@ -213,6 +216,36 @@ exec /usr/bin/python3 "$@"
     select(link)
 
 
+def wait_for_confirmation(pipe, expected, timeout=10):
+    deadline = time.monotonic() + timeout
+    received = b""
+    while received != expected:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0 or not wait_readable([pipe], [], [], remaining)[0]:
+            state = "incomplete confirmation" if received else "no confirmation"
+            pytest.fail(f"Installer timed out: {state}. Stderr so far: {received!r}")
+        block = os.read(pipe.fileno(), len(expected) - len(received))
+        assert block, f"Installer closed stderr before confirmation: {received!r}"
+        received += block
+        assert expected.startswith(received), f"Unexpected installer stderr: {received!r}"
+
+
+@pytest.mark.parametrize(("output", "closed", "message"), [
+    (b"", False, "no confirmation"),
+    (b"con", False, "incomplete confirmation"),
+    (b"con", True, "closed stderr before confirmation"),
+    (b"wrong prompt", False, "Unexpected installer stderr"),
+])
+def test_confirmation_wait_reports_failures(output, closed, message):
+    read_fd, write_fd = os.pipe()
+    with os.fdopen(read_fd, "rb", buffering=0) as stderr, os.fdopen(write_fd, "wb", buffering=0) as writer:
+        writer.write(output)
+        if closed:
+            writer.close()
+        with pytest.raises((pytest.fail.Exception, AssertionError), match=message):
+            wait_for_confirmation(stderr, b"confirm: ", timeout=0.25)
+
+
 def test_lock_and_confirmation(home, wheels):
     command("install", "--wheel", wheels[0])
     root = home / ".local/opt/rices/host"
@@ -222,20 +255,19 @@ def test_lock_and_confirmation(home, wheels):
         assert b"busy" in command("update", "--wheel", wheels[1], fails=True)
     finally:
         os.close(fd)
+    release = (root / "current").readlink()
+    expected = f"{release} {BASE} current\nRemove host at {root}? Type yes to confirm: ".encode()
     with subprocess.Popen([*SCRIPT, "uninstall", *ENV], stdin=subprocess.PIPE,
-                          stderr=subprocess.PIPE) as proc:
+                          stderr=subprocess.PIPE, bufsize=0, start_new_session=True) as proc:
         try:
-            prompt = b""
-            while not prompt.endswith(b"confirm: "):
-                char = proc.stderr.read(1)
-                assert char, prompt
-                prompt += char
+            wait_for_confirmation(proc.stderr, expected)
             command("update", "--wheel", wheels[1])
             _, error = proc.communicate(b"yes\n", timeout=30)
             assert proc.returncode and b"changed" in error
-        finally:
-            if proc.poll() is None:
-                proc.kill()
+        except BaseException:
+            with suppress(ProcessLookupError):
+                os.killpg(proc.pid, signal.SIGKILL)
+            raise
     assert NEW.encode() in command("check")
 
 

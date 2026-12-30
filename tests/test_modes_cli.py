@@ -3,6 +3,7 @@ import signal
 import stat
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -109,8 +110,9 @@ def test_pending_shell_removal(interrupt):
         stderr=subprocess.PIPE, bufsize=0,
     ) as pending:
         try:
-            assert b"shell script 'init'" in read_line_with_timeout(pending.stderr)
-            assert b"cannot be undone" in read_line_with_timeout(pending.stderr)
+            deadline = time.monotonic() + 10
+            assert b"shell script 'init'" in read_line_with_timeout(pending.stderr, deadline)
+            assert b"cannot be undone" in read_line_with_timeout(pending.stderr, deadline)
             if interrupt:
                 pending.send_signal(signal.SIGINT)
                 out, err = pending.communicate(timeout=10)
