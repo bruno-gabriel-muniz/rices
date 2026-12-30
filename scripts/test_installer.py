@@ -269,3 +269,12 @@ def test_unsafe_directories(home, wheels):
     (parent / "opt").symlink_to(home)
     command("install", "--wheel", wheels[0], fails=True)
     assert not (home / "rices").exists()
+
+
+def test_unlisted_module(home, wheels):
+    bad = home / wheels[0].name
+    bad.write_bytes(wheels[0].read_bytes())
+    with ZipFile(bad, "a") as archive:
+        archive.writestr("rices/private.py", b"")
+    assert b"Unexpected wheel" in command("install", "--wheel", bad, fails=True)
+    assert not (home / ".local").exists()

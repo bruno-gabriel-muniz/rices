@@ -103,11 +103,12 @@ def wheel(path):
     with ZipFile(path) as archive:
         folder = f"rices-{version}.dist-info/"
         names = archive.namelist()
-        require(len(set(names)) == len(names) and all(
-            re.fullmatch(r"rices/[a-z_]+\.py", n) or n == "rices/integration.bash"
-            or n in {folder + f for f in ("METADATA", "WHEEL", "entry_points.txt",
-                                          "top_level.txt", "RECORD")} for n in names),
-            "Unexpected wheel contents")
+        expected = {"rices/" + name for name in (
+            "__init__.py", "__main__.py", "bash.py", "content.py", "execution.py",
+            "storage.py", "integration.bash")}
+        expected.update(folder + name for name in (
+            "METADATA", "WHEEL", "entry_points.txt", "top_level.txt", "RECORD"))
+        require(sorted(names) == sorted(expected), "Unexpected wheel contents")
         meta = BytesParser().parsebytes(archive.read(folder + "METADATA"))
         require(meta.get_all("Name") == ["rices"] and meta.get_all("Version") == [version],
                 "Wrong wheel package name or version")
