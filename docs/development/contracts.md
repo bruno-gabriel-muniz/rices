@@ -100,3 +100,7 @@ Use caminhos absolutos sem `..`. No caminho padrão, a implementação segue lin
 Exige sistema de arquivos Linux sensível à caixa, com permissões Unix, O_TMPFILE, flock, links físicos e acesso a `/proc/self/fd`. O limite por nome é o do volume em bytes após NFC (frequentemente 255). A cópia anônima recebe os bytes e passa por flush e fsync antes da publicação. Falha anterior à publicação descarta a cópia ao fechar. Não há garantia de instantâneo se outra aplicação editar a origem durante a cópia, nem de persistência da entrada de diretório após queda de energia.
 
 Se a publicação falhar com `cannot publish copy via /proc/self/fd`, confira o acesso a procfs no ambiente da chamada. A falha ao criar o link da cópia anônima preserva a versão anterior.
+
+## Instalador local aprovado
+
+O [pedido](../prompts/instalador.md) acrescenta uma interface operacional Bash independente da CLI. `bash install.sh install --env NAME --wheel FILE` cria uma venv privada e publica `current/bin/rices` após validação. `check --env NAME` inspeciona sem gravar. Ambos aceitam `--python PATH`. Identificadores seguem `[a-z][a-z0-9-]{0,63}`. Repetir a mesma wheel por SHA-256 preserva a versão íntegra. A CLI e o protocolo v1 permanecem inalterados.

@@ -1,0 +1,202 @@
+"""Private filesystem and wheel operations for install.sh (Linux, Python 3.11+)."""
+
+from email.parser import BytesParser
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import sys
+import tempfile
+from zipfile import BadZipFile, ZipFile
+
+UID = os.geteuid()
+SLOT = r"release-[a-z0-9_]{8}"
+MARK = ".rices-v1"
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def inspect(path, kind, private=False):
+    info = path.lstat()
+    require(info.st_uid == UID and kind(info.st_mode), f"Unsafe owner or type: {path}")
+    if kind != stat.S_ISLNK:
+        require(not info.st_mode & (0o077 if private else 0o022), f"Unsafe permissions: {path}")
+    if kind != stat.S_ISDIR:
+        require(info.st_nlink == 1, f"Unexpected hard link: {path}")
+    return info
+
+
+def prepare(home, create):
+    path = Path(home).resolve(strict=True)
+    require(path.is_absolute() and ":" not in str(path) and str(path).isprintable(),
+            "Unsupported HOME path")
+    inspect(path, stat.S_ISDIR)
+    for name in (".local", "opt", "rices"):
+        path /= name
+        if create:
+            path.mkdir(exist_ok=True, mode=0o700)
+        inspect(path, stat.S_ISDIR)
+    print(path)
+
+
+def lock(parent, shared):
+    info = inspect(parent, stat.S_ISDIR)
+    require(os.path.samestat(info, os.fstat(9)), "Installation parent changed")
+    try:
+        fcntl.flock(9, (fcntl.LOCK_SH if shared else fcntl.LOCK_EX) | fcntl.LOCK_NB)
+    except BlockingIOError:
+        raise ValueError("Installer busy. Retry later.") from None
+
+
+def identity(path):
+    info = inspect(path, stat.S_ISDIR, True)
+    return [str(path), info.st_dev, info.st_ino]
+
+
+def write(path, data):
+    with path.open("x") as stream:
+        json.dump(data, stream, sort_keys=True)
+
+
+def read(path):
+    inspect(path, stat.S_ISREG, True)
+    return json.loads(path.read_bytes())
+
+
+def current(root, create=False):
+    if create and not os.path.lexists(root):
+        root.mkdir(mode=0o700)
+        write(root / MARK, identity(root))
+        return ""
+    require(identity(root) == read(root / MARK), f"Unmanaged installation: {root}")
+    link = root / "current"
+    if create and not os.path.lexists(link):
+        return ""
+    inspect(link, stat.S_ISLNK)
+    name = os.readlink(link)
+    require(re.fullmatch(SLOT, name), "Invalid current link")
+    return name
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def wheel(path):
+    require(path.is_file(), f"Missing wheel: {path}")
+    match = re.fullmatch(r"rices-([0-9][a-zA-Z0-9.+!]*)-py3-none-any\.whl", path.name)
+    require(match, "Expected a local rices py3-none-any wheel")
+    version = match[1]
+    with ZipFile(path) as archive:
+        folder = f"rices-{version}.dist-info/"
+        names = archive.namelist()
+        require(len(set(names)) == len(names) and all(
+            re.fullmatch(r"rices/[a-z_]+\.py", n) or n == "rices/integration.bash"
+            or n in {folder + f for f in ("METADATA", "WHEEL", "entry_points.txt",
+                                          "top_level.txt", "RECORD")} for n in names),
+            "Unexpected wheel contents")
+        meta = BytesParser().parsebytes(archive.read(folder + "METADATA"))
+        require(meta.get_all("Name") == ["rices"] and meta.get_all("Version") == [version],
+                "Wrong wheel package name or version")
+        require(archive.testzip() is None, "Damaged wheel")
+    print(version, digest(path))
+
+
+def inventory(slot):
+    result = {}
+
+    def visit(directory):
+        for path in directory.iterdir():
+            if path == slot / MARK:
+                continue
+            mode = path.lstat().st_mode
+            if stat.S_ISDIR(mode):
+                kind = stat.S_ISDIR
+            elif stat.S_ISLNK(mode):
+                kind = stat.S_ISLNK
+            else:
+                kind = stat.S_ISREG
+            info = inspect(path, kind)
+            require(info.st_dev == slot.stat().st_dev, f"Unexpected mount: {path}")
+            content = None
+            if kind == stat.S_ISDIR:
+                visit(path)
+            elif kind == stat.S_ISLNK:
+                content = os.readlink(path)
+            else:
+                content = digest(path)
+            result[str(path.relative_to(slot))] = [info.st_ino, mode, content]
+
+    visit(slot)
+    return result
+
+
+def release(root, name):
+    require(re.fullmatch(SLOT, name), "Invalid release name")
+    slot = root / name
+    key = identity(slot)
+    record = read(slot / MARK)
+    require(record["id"] == key and record["root"] == identity(root), "Wrong release identity")
+    actual = inventory(slot)
+    require(record["files"] == actual, f"Unknown, missing or modified files in {slot}")
+    return record
+
+
+def publish(root, name, version, sha, old):
+    slot = root / name
+    record = dict(id=identity(slot), root=identity(root), version=version,
+                  sha=sha, previous=old, files=inventory(slot))
+    write(slot / MARK, record)
+    select(root, name, old)
+
+
+def select(root, name, old):
+    release(root, name)
+    require(current(root, create=not old) == old, "Selection changed")
+    link = root / "current"
+    if not old:
+        link.symlink_to(name)
+        return
+    pending = root / (".next-" + name)
+    pending.symlink_to(name)
+    try:
+        pending.replace(link)
+    except OSError:
+        pending.unlink()
+        raise
+
+
+def main(action, path, *args):
+    if action == "prepare":
+        prepare(path, args[0] == "install")
+        return
+    path = Path(path)
+    if action == "lock":
+        lock(path, args[0] == "check")
+    elif action == "wheel":
+        wheel(path)
+    elif action == "current":
+        print(current(path, args[0] == "install"))
+    elif action == "new":
+        print(Path(tempfile.mkdtemp(prefix="release-", dir=path)).name)
+    elif action == "verify":
+        record = release(path, args[0])
+        print(record["version"], record["sha"], record["previous"])
+    elif action == "publish":
+        publish(path, *args)
+    else:
+        raise ValueError("Unknown installer operation")
+
+
+if __name__ == "__main__":
+    try:
+        main(*sys.argv[1:])
+    except (OSError, ValueError, KeyError, TypeError, BadZipFile) as error:
+        sys.exit(f"Installer: {error}")
