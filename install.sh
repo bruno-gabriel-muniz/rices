@@ -131,7 +131,7 @@ candidate() {
 
 instructions() {
     printf 'Select in your current shell (the installer cannot change it):\n'
-    printf 'export PATH="$HOME/.local/opt/rices/%s/current/bin:$PATH"\n' "$name"
+    printf '%s\n' "export PATH=\"\$HOME/.local/opt/rices/$name/current/bin:\$PATH\""
     printf 'hash -r\ntype -a rices\nOptional in a clean Bash:\nsource <(rices --init bash)\n'
 }
 

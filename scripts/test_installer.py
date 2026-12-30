@@ -36,7 +36,7 @@ def test_install(home, wheels, monkeypatch):
     monkeypatch.setenv("HOME", str(link))
     root = home / ".local/opt/rices/host"
     args = ["--wheel", wheels[0], "--python", PYTHON]
-    assert b"export PATH" in command("install", *args)
+    assert b'export PATH="$HOME/.local/opt/rices/host/current/bin:$PATH"\n' in command("install", *args)
     assert [p.name for p in (root / "current/bin").iterdir()] == ["rices"]
     before = snapshot(home)
     select(root / "current")
