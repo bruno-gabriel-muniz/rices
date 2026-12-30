@@ -1,8 +1,15 @@
 """Exercise the real installer in the distribution suite's disposable homes."""
 
+import fcntl
+import os
+import signal
+import subprocess
+from zipfile import ZipFile
 
+import pytest
 
-from test_distribution import ROOT, PYTHON, BASE, home, wheels, run, snapshot, select
+from test_distribution import (ROOT, PYTHON, BASE, NEW, home, wheels, run, snapshot,
+                               select, register, exercise)
 
 SCRIPT = ["/bin/bash", ROOT / "install.sh"]
 ENV = ["--env", "host"]
@@ -51,3 +58,165 @@ def test_conflicts(home, wheels):
     root.symlink_to(home)
     command("install", *args, fails=True)
     assert root.is_symlink()
+
+
+def removal(answer, success=False):
+    result = subprocess.run([*SCRIPT, "uninstall", *ENV], input=answer,
+                            capture_output=True, timeout=30)
+    assert (result.returncode == 0) == success, result
+    assert b"host" in result.stderr and b"current" in result.stderr
+
+
+def size(root):
+    return sum(p.lstat().st_blocks * 512 for p in [root, *root.rglob("*")])
+
+
+def test_journey(home, wheels):
+    base, new = wheels
+    root = home / ".local/opt/rices/host"
+    box = root.parent / "ubuntu-dev"
+    for file in (".bashrc", ".profile", ".bash_profile", ".tool-versions"):
+        (home / file).write_text("preserve")
+    run(PYTHON, "-m", "venv", "--without-pip", "project")
+    protected = snapshot(home)
+    command("update", "--wheel", base, fails=True)
+    command("install", "--wheel", base)
+    assert BASE.encode() in command("check")
+    first = size(root)
+    assert b"No previous" in command("rollback", fails=True)
+    select(root / "current")
+    register()
+    library = snapshot(home / "data")
+    exercise()
+    run(*SCRIPT, "install", "--env", "ubuntu-dev", "--wheel", base)
+    other = snapshot(box)
+    old = (root / "current").resolve()
+    before = snapshot(old)
+    command("update", "--wheel", new)
+    print("Allocated bytes, first and additional:", first, size(root) - first)
+    assert snapshot(old) == before and (root / "current").resolve() != old
+    check = command("check")
+    assert NEW.encode() in check and b"Rollback available" in check
+    exercise()
+    assert snapshot(home / "data") == library
+    command("rollback")
+    assert (root / "current").resolve() == old
+    for slot in (box, root):
+        select(slot / "current")
+        exercise()
+    before = snapshot(home)
+    for answer in (b"", b"\n", b"no\n", b"yes"):
+        removal(answer)
+        assert snapshot(home) == before
+    removal(b"yes\n", success=True)
+    assert not root.exists() and snapshot(box) == other
+    select(box / "current")
+    exercise()
+    command("install", "--wheel", base)
+    select(root / "current")
+    exercise()
+    assert snapshot(home / "data") == library
+    assert protected.items() <= snapshot(home).items()
+    assert snapshot(box) == other
+
+
+def modified(src, dst, target, old, new):
+    with ZipFile(src) as source, ZipFile(dst, "w") as out:
+        for name in source.namelist():
+            data = source.read(name)
+            if name.endswith(target):
+                assert old in data
+                data = data.replace(old, new)
+            out.writestr(name, data)
+
+
+def test_bad_wheels(home, wheels):
+    base, new = wheels
+    bad = home / new.name
+    command("install", "--wheel", bad, fails=True)
+    bad.write_bytes(b"invalid")
+    command("install", "--wheel", bad, fails=True)
+    modified(new, bad, "METADATA", b"Name: rices", b"Name: other")
+    assert b"Wrong wheel" in command("install", "--wheel", bad, fails=True)
+    command("install", "--wheel", base)
+    link = home / ".local/opt/rices/host/current"
+    old = link.resolve()
+    before = snapshot(old)
+    modified(new, bad, "METADATA", b">=3.11", b">=99")
+    assert b"different Python" in command("update", "--wheel", bad, fails=True)
+    modified(new, bad, "rices/__main__.py", b"import sys", b"raise RuntimeError()")
+    assert b"validation failed" in command("update", "--wheel", bad, fails=True)
+    assert link.resolve() == old and snapshot(old) == before
+    select(link)
+
+
+def test_tampering(home, wheels):
+    root = home / ".local/opt/rices/host"
+    command("install", "--wheel", wheels[0])
+    old = (root / "current").resolve()
+    command("update", "--wheel", wheels[1])
+    link = root / "current"
+    target = link.readlink()
+    link.unlink()
+    link.symlink_to(home)
+    command("check", fails=True)
+    command("uninstall", fails=True)
+    link.unlink()
+    link.symlink_to(target)
+    unknown = link / "venv/mine"
+    unknown.write_text("private")
+    assert b"Unknown" in command("uninstall", fails=True)
+    assert unknown.read_text() == "private"
+    unknown.unlink()
+    (old / "venv/bin/python").unlink()
+    command("rollback", fails=True)
+    assert link.readlink() == target
+    (link / "bin/rices").write_text("touch bad")
+    command("check", fails=True)
+    assert not (home / "bad").exists()
+
+
+def test_interrupted_update(home, wheels):
+    command("install", "--wheel", wheels[0])
+    link = home / ".local/opt/rices/host/current"
+    old = link.resolve()
+    wrapper = home / "python"
+    wrapper.write_text('''#!/bin/bash
+if [[ $3 == venv ]]; then
+    kill -TERM "$PPID"
+    exit 1
+fi
+exec /usr/bin/python3 "$@"
+''')
+    wrapper.chmod(0o700)
+    proc = subprocess.run([*SCRIPT, "update", *ENV, "--python", wrapper, "--wheel", wheels[1]],
+                          timeout=30, capture_output=True)
+    assert proc.returncode == -signal.SIGTERM, proc
+    assert link.resolve() == old
+    select(link)
+
+
+def test_lock_and_confirmation(home, wheels):
+    command("install", "--wheel", wheels[0])
+    root = home / ".local/opt/rices/host"
+    fd = os.open(root.parent, os.O_DIRECTORY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        assert b"busy" in command("update", "--wheel", wheels[1], fails=True)
+    finally:
+        os.close(fd)
+    with subprocess.Popen([*SCRIPT, "uninstall", *ENV], stdin=subprocess.PIPE,
+                          stderr=subprocess.PIPE) as proc:
+        try:
+            prompt = b""
+            while not prompt.endswith(b"confirm: "):
+                char = proc.stderr.read(1)
+                assert char, prompt
+                prompt += char
+            command("update", "--wheel", wheels[1])
+            _, error = proc.communicate(b"yes\n", timeout=30)
+            assert proc.returncode and b"changed" in error
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+    assert NEW.encode() in command("check")

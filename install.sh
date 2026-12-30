@@ -5,7 +5,10 @@ umask 077
 usage() {
     cat <<'HELP'
 Usage: bash install.sh install --env NAME --wheel FILE [--python PATH]
+       bash install.sh update --env NAME --wheel FILE [--python PATH]
        bash install.sh check --env NAME [--python PATH]
+       bash install.sh rollback --env NAME [--python PATH]
+       bash install.sh uninstall --env NAME [--python PATH]
        bash install.sh --help
 NAME starts with a lowercase ASCII letter, then lowercase letters, digits or
 hyphens (64 characters total). Use a trusted local Rices wheel.
@@ -19,7 +22,7 @@ parse() {
     action=${1-}
     case $action in
         --help) [[ $# == 1 ]] || fail "Unexpected arguments"; usage; exit ;;
-        install|check) shift ;;
+        install|check|update|rollback|uninstall) shift ;;
         *) fail "Unknown or missing command. Try --help." ;;
     esac
     while (( $# )); do
@@ -34,7 +37,7 @@ parse() {
     done
     local LC_ALL=C
     [[ ${name-} =~ ^[a-z][a-z0-9-]{0,63}$ ]] || fail "Invalid or missing --env"
-    if [[ $action == install ]]; then
+    if [[ $action == install || $action == update ]]; then
         [[ -n ${wheel-} ]] || fail "Expected --wheel"
         [[ $wheel == /* ]] || wheel=$PWD/$wheel
     else
@@ -53,6 +56,7 @@ tools() {
         fail "Linux Python 3.11+ required"
     printf 'Linux, Python: %s ' "$python"
     "$python" -IB --version
+    [[ $action != uninstall && $action != rollback ]] || return 0
     "$python" -IB -c 'import venv' || missing "venv unavailable"
     local tool help
     pip=()
@@ -139,35 +143,84 @@ diagnose() {
     [[ -d /tmp && -k /tmp && -w /tmp && -x /tmp ]] || printf 'Optional Bash warning: need writable sticky /tmp\n'
 }
 
+lock() {
+    exec 9<"$parent"
+    helper lock "$parent" "$action"
+}
+
+uninstall() {
+    local token answer
+    token=$(helper remove "$root")
+    exec 9<&-
+    printf 'Remove %s at %s? Type yes to confirm: ' "$name" "$root" >&2
+    if ! IFS= read -r answer || [[ $answer != yes ]]; then
+        fail "Cancelled"
+    fi
+    lock
+    helper remove "$root" "$token"
+    printf 'Removed %s. Review PATH and open a clean shell.\n' "$name"
+}
+
+recoverable() {
+    local details old_version
+    details=$(helper verify "$root" "$previous") || return 1
+    read -r old_version _ <<< "$details"
+    validate "$previous" "$old_version"
+}
+
+check() {
+    diagnose
+    validate "$active" "$installed" || fail "Invalid current release"
+    if [[ -z $previous ]]; then
+        printf 'No previous release\n'
+    elif recoverable; then
+        printf 'Rollback available: %s\n' "$previous"
+    else
+        printf 'Warning: previous release unavailable\n' >&2
+    fi
+}
+
 unset name wheel python
 parse "$@"
 support=$(dirname -- "${BASH_SOURCE[0]}")/scripts/installer.py
 [[ $support == /* ]] || support=$PWD/$support
 export PIP_CONFIG_FILE=/dev/null
 tools
-if [[ $action == install ]]; then
+if [[ $action == install || $action == update ]]; then
     archive=$(helper wheel "$wheel")
     read -r version sha <<< "$archive"
 fi
 parent=$(helper prepare "$HOME" "$action")
 root=$parent/$name
 printf 'Installation: %s\n' "$root"
-exec 9<"$parent"
-helper lock "$parent" "$action"
+lock
+if [[ $action == uninstall ]]; then
+    uninstall
+    exit 0
+fi
 active=$(helper current "$root" "$action")
-[[ $action != check ]] || diagnose
-cd /
 if [[ -n $active ]]; then
     record=$(helper verify "$root" "$active")
     read -r installed fingerprint previous <<< "$record"
+fi
+# Run validation outside the source tree. Preserve the caller's PATH lookup.
+if [[ $action == check ]]; then
+    check
+    exit 0
+fi
+cd /
+if [[ $action == rollback ]]; then
+    [[ -n $previous ]] || fail "No previous release"
+    recoverable || fail "Previous release unavailable"
+    helper select "$root" "$previous" "$active"
+elif [[ -n $active && $fingerprint == "$sha" ]]; then
     validate "$active" "$installed" || fail "Invalid current release"
-    if [[ $action == check ]]; then
-        printf 'No previous release\n'
-        exit 0
-    fi
-    [[ $fingerprint == "$sha" ]] || fail "Already installed. Use update."
     printf 'Already installed\n'
 else
+    if [[ -n $active ]]; then
+        [[ $action == update ]] || fail "Already installed. Use update."
+        validate "$active" "$installed" || fail "Invalid current release"
+    fi
     candidate
 fi
 instructions

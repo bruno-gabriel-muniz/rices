@@ -104,3 +104,5 @@ Se a publicação falhar com `cannot publish copy via /proc/self/fd`, confira o 
 ## Instalador local aprovado
 
 O [pedido](../prompts/instalador.md) acrescenta uma interface operacional Bash independente da CLI. `bash install.sh install --env NAME --wheel FILE` cria uma venv privada e publica `current/bin/rices` após validação. `check --env NAME` inspeciona sem gravar. Ambos aceitam `--python PATH`. Identificadores seguem `[a-z][a-z0-9-]{0,63}`. Repetir a mesma wheel por SHA-256 preserva a versão íntegra. A CLI e o protocolo v1 permanecem inalterados.
+
+`update` exige os argumentos de instalação e uma seleção existente. `rollback` e `uninstall` aceitam os argumentos de diagnóstico. A troca de link é atômica no mesmo diretório. Cada versão guarda sua predecessora. A remoção exige `yes` seguido de Enter e nova conferência de identidade e inventário sob bloqueio. A [jornada](../../scripts/test_installer.py) testa a troca durante a confirmação, preservação de cadastros e falhas antes da seleção.

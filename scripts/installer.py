@@ -173,6 +173,44 @@ def select(root, name, old):
         raise
 
 
+def removal_plan(root):
+    active = current(root)
+    plan = {}
+    for path in sorted(root.iterdir()):
+        if path.name in (MARK, "current"):
+            continue
+        require(re.fullmatch(SLOT, path.name), f"Unknown file or directory: {path}")
+        plan[path.name] = release(root, path.name)
+    require(active in plan, "Missing active release")
+    token = hashlib.sha256(json.dumps([active, plan], sort_keys=True).encode()).hexdigest()
+    return active, plan, token
+
+
+def removal(root, confirmation=None):
+    active, plan, token = removal_plan(root)
+    if confirmation is None:
+        for name, record in plan.items():
+            label = "current" if name == active else "retained"
+            print(name, record["version"], label, file=sys.stderr)
+        print(token)
+        return
+    require(confirmation == token, "Installation changed during confirmation. Cancelled.")
+    (root / "current").unlink()
+    for name, record in plan.items():
+        slot = root / name
+        # Only paths from the freshly compared inventory, children before parents.
+        for relative in sorted(record["files"], reverse=True):
+            path = slot / relative
+            if stat.S_ISDIR(record["files"][relative][1]):
+                path.rmdir()
+            else:
+                path.unlink()
+        (slot / MARK).unlink()
+        slot.rmdir()
+    (root / MARK).unlink()
+    root.rmdir()
+
+
 def main(action, path, *args):
     if action == "prepare":
         prepare(path, args[0] == "install")
@@ -189,6 +227,10 @@ def main(action, path, *args):
     elif action == "verify":
         record = release(path, args[0])
         print(record["version"], record["sha"], record["previous"])
+    elif action == "remove":
+        removal(path, *args)
+    elif action == "select":
+        select(path, *args)
     elif action == "publish":
         publish(path, *args)
     else:
