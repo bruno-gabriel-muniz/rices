@@ -114,6 +114,8 @@ bwrap --unshare-net --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --chmod 1
   .venv/bin/python -B -m pytest -p no:cacheprovider -q scripts/test_distribution.py
 ```
 
+Na preparação autorizada de uma candidata, forneça ao Pytest a versão pública prevista no plano de lançamento, por exemplo `RICES_EXPECTED_VERSION=0.1.0`. Passe essa variável ao namespace se ele limpar o ambiente. O teste de metadados compara esse valor independente com o campo Version da wheel base. A fixture lê a versão de `pyproject.toml` e gera uma variante local distinta para a atualização. Rode os testes de distribuição e instalador juntos sobre as fontes da candidata.
+
 As duas instalações simulam host e caixa com o mesmo Python e HOME. O ensaio usou pip interno e pip externo com --python em venv criada sem pip. O segundo caminho evita ensurepip. Não houve novo ensaio em Distrobox real, ASDF ou Python compilado sem ensurepip. Para incompatibilidade, o teste altera Requires-Python em uma cópia descartável. A interrupção por SIGTERM ocorre entre criação da venv e instalação, antes de trocar o PATH. A falha de instalação usa wheels ausente, inválida e incompatível. O teste de permissão exige usuário sem privilégios.
 
 A jornada compara nomes, modos e hashes da biblioteca, da segunda instalação e do projeto. Eventos sintéticos distinguem execução explícita de efeitos indevidos. O cache de ferramentas fica fora do HOME de teste, pois pip pode não criar .cache. O [guia](../instalacao.md) passou a orientar o uso do instalador na etapa 6. A suíte funcional e a do coletor são independentes.

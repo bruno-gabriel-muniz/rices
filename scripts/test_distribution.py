@@ -3,17 +3,20 @@
 import hashlib
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
+import tomllib
 from zipfile import ZipFile
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 PYTHON = Path(sys.executable)
-BASE = "0.1.0.dev0"
-NEW = BASE + "+upgrade"
+BASE = tomllib.loads((ROOT / "pyproject.toml").read_text("utf8"))["project"]["version"]
+NEW = BASE + (".upgrade" if "+" in BASE else "+upgrade")
+EXPECTED_RELEASE = os.environ.get("RICES_EXPECTED_VERSION")
 PIP = ["-I", "-m", "pip", "--isolated"]
 INSTALL = ["install", "--no-index", "--no-deps"]
 COMMON = b'echo exec >> "$HOME/events"\nprintf "%s" "$1"\n#\xff'
@@ -62,7 +65,13 @@ def wheels(tmp_path_factory):
         patch.delenv("PYTHONPATH", raising=False)
         run(PYTHON, ROOT / "scripts/build-wheel.py", work)
         config = repo / "pyproject.toml"
-        config.write_text(config.read_text().replace(BASE, NEW))
+        original = config.read_text("utf8")
+        upgraded, count = re.subn(
+            rf"""^([ \t]*version[ \t]*=[ \t]*)(["']){re.escape(BASE)}\2""",
+            lambda match: f'{match[1]}"{NEW}"', original, flags=re.MULTILINE,
+        )
+        assert count == 1 and tomllib.loads(upgraded)["project"]["version"] == NEW
+        config.write_text(upgraded, encoding="utf8")
         run(PYTHON, repo / "scripts/build-wheel.py", work)
     return tuple(work / f"rices-{v}-py3-none-any.whl" for v in (BASE, NEW))
 
@@ -195,7 +204,7 @@ def test_cycle(home, wheels):
 
 
 def test_archive(home, wheels):
-    for wheel in wheels:
+    for wheel, version in zip(wheels, (BASE, NEW), strict=True):
         with ZipFile(wheel) as archive:
             assert not any("private" in name for name in archive.namelist())
             metadata, = (name for name in archive.namelist() if name.endswith("/METADATA"))
@@ -204,6 +213,12 @@ def test_archive(home, wheels):
             assert archive.read(folder + "entry_points.txt").splitlines() == [
                 b"[console_scripts]", b"rices = rices.__main__:main"]
             headers, description = archive.read(metadata).split(b"\n\n", 1)
+            versions = [line for line in headers.splitlines() if line.startswith(b"Version:")]
+            assert versions == [f"Version: {version}".encode()]
+            if version == BASE and EXPECTED_RELEASE is not None:
+                assert versions == [f"Version: {EXPECTED_RELEASE}".encode()], (
+                    "Base wheel differs from RICES_EXPECTED_VERSION"
+                )
             assert b"License-Expression: MIT" in headers.splitlines()
             assert b"License-File: LICENSE" in headers.splitlines()
             assert b"Requires-Python: >=3.11" in headers
