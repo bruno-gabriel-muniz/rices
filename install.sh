@@ -1,5 +1,5 @@
 #!/bin/bash
-set -eu
+set -euC
 umask 077
 
 usage() {
@@ -93,12 +93,16 @@ if (base != pathlib.Path(sys.argv[1]) or sys.version_info < (3,11)
         and e.name == "rices"] != ["rices.__main__:main"]):
     sys.exit("Invalid installed Rices package or entry point")
 resource = pathlib.Path(rices.__file__).with_name("integration.bash")
-if not resource.read_bytes().strip():
+if sys.argv[3] != "check" and not resource.read_bytes().strip():
     sys.exit("Empty integration.bash")
 print("Installed Python:", sys.version.split()[0], sys.executable)
-' "$dir/venv" "$version" || return 1
+' "$dir/venv" "$version" "${3-}" || return 1
     "$dir/bin/rices" --help >/dev/null || return 1
-    "$dir/bin/rices" --init bash >/dev/null || return 1
+    if ! "$dir/bin/rices" --init bash >/dev/null; then
+        [[ ${3-} == check ]] || return 1
+        printf 'Verified Rices %s CLI. Optional Bash integration.bash unavailable\n' "$version"
+        return 0
+    fi
     printf 'Verified Rices %s (%s), CLI and integration.bash\n' "$version" "$1"
 }
 
@@ -170,7 +174,7 @@ recoverable() {
 
 check() {
     diagnose
-    validate "$active" "$installed" || fail "Invalid current release"
+    validate "$active" "$installed" check || fail "Invalid current release"
     if [[ -z $previous ]]; then
         printf 'No previous release\n'
     elif recoverable; then
@@ -200,7 +204,7 @@ if [[ $action == uninstall ]]; then
 fi
 active=$(helper current "$root" "$action")
 if [[ -n $active ]]; then
-    record=$(helper verify "$root" "$active")
+    record=$(helper verify "$root" "$active" "$action")
     read -r installed fingerprint previous <<< "$record"
 fi
 # Run validation outside the source tree. Preserve the caller's PATH lookup.

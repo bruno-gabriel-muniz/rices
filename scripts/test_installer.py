@@ -220,3 +220,34 @@ def test_lock_and_confirmation(home, wheels):
             if proc.poll() is None:
                 proc.kill()
     assert NEW.encode() in command("check")
+
+
+def test_optional_resource(home, wheels):
+    command("install", "--wheel", wheels[0])
+    slot = home / ".local/opt/rices/host/current"
+    resource, = (slot / "venv/lib").glob("python*/site-packages/rices/integration.bash")
+    resource.unlink()
+    before = snapshot(home)
+    assert b"Optional Bash" in command("check")
+    assert snapshot(home) == before
+    select(slot)
+    command("uninstall", fails=True)
+
+
+def test_missing_tools_and_bundled_pip(home, wheels, monkeypatch):
+    wrapper = home / "python3"
+    wrapper.write_text('''#!/bin/bash
+if [[ $3 == pip || ( $3 == ensurepip && -f "$HOME/missing" ) ]]; then exit 1; fi
+exec /usr/bin/python3 "$@"
+''')
+    wrapper.chmod(0o700)
+    monkeypatch.setenv("PATH", f"{home}:/usr/bin:/bin")
+    flag = home / "missing"
+    flag.touch()
+    assert b"Need pip" in command("install", "--wheel", wheels[0], fails=True)
+    assert not (home / ".local").exists()
+    flag.unlink()
+    assert b"bundled pip" in command("install", "--wheel", wheels[0])
+    flag.touch()
+    assert BASE.encode() in command("check")
+    removal(b"yes\n", success=True)

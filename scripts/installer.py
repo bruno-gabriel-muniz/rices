@@ -138,13 +138,17 @@ def inventory(slot):
     return result
 
 
-def release(root, name):
+def release(root, name, diagnostic=False):
     require(re.fullmatch(SLOT, name), "Invalid release name")
     slot = root / name
     key = identity(slot)
     record = read(slot / MARK)
     require(record["id"] == key and record["root"] == identity(root), "Wrong release identity")
     actual = inventory(slot)
+    if diagnostic:
+        for entry in list(record["files"]):
+            if entry.endswith("/site-packages/rices/integration.bash") and entry not in actual:
+                del record["files"][entry]
     require(record["files"] == actual, f"Unknown, missing or modified files in {slot}")
     return record
 
@@ -225,7 +229,7 @@ def main(action, path, *args):
     elif action == "new":
         print(Path(tempfile.mkdtemp(prefix="release-", dir=path)).name)
     elif action == "verify":
-        record = release(path, args[0])
+        record = release(path, args[0], args[1:] == ("check",))
         print(record["version"], record["sha"], record["previous"])
     elif action == "remove":
         removal(path, *args)
