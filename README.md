@@ -4,9 +4,15 @@ O Rices guarda cópias privadas de scripts no Linux. Você pode cadastrar um arq
 
 **Integração Bash v1 disponível.** Você pode gerenciar cópias convencionais (`exec`) e persistentes (`shell`) e atualizar ambas. A remoção exige confirmação explícita. Carregue a integração opcional com `source <(rices --init bash)` em um Bash limpo com o executável confiável no PATH.
 
+## Instalar para uso local
+
+Consulte o [guia de distribuição](docs/instalacao.md) para construir a wheel, instalar por usuário, atualizar e recuperar. Escolha um identificador por ambiente, mesmo entre duas caixas Ubuntu. Cada instalação tem sua própria venv e entrada no PATH. A biblioteca pode ser compartilhada.
+
+Confira `type -a rices` e as dependências dos scripts em cada ambiente. No Bash 5.2.21 e 5.2.37, uma falha sob `set -e` durante a carga pode gerar avisos adicionais. Veja a [matriz Linux](docs/development/portability.md).
+
 ## Preparar o ambiente
 
-Na raiz do checkout, use Python 3.11 ou superior com venv e pip. A instalação editável abaixo é local ao ambiente virtual. O Rices usa apenas a biblioteca padrão em execução.
+Para desenvolvimento, na raiz do checkout, use Python 3.11 ou superior com venv e pip. A instalação editável abaixo é local ao ambiente virtual. O Rices usa apenas a biblioteca padrão em execução.
 
 ```bash
 python3 -m venv .venv
@@ -14,14 +20,6 @@ python3 -m venv .venv
 source .venv/bin/activate
 rices --help
 ```
-
-## Bazzite e Distrobox
-
-Use uma venv diferente em cada ambiente. Com o checkout compartilhado, escolha nomes distintos no lugar de `.venv` nos comandos acima, como `.venv-bazzite` e `.venv-ubuntu`, de preferência fora do checkout. Confirme o Python com `python3 --version` e o comando com `type -a rices` antes de carregar a integração. Ao trocar de venv ou versão no ASDF, confira também `command -v python3`. A caixa precisa das próprias ferramentas para criar e instalar na venv.
-
-Com HOME compartilhado e sem XDG_DATA_HOME, as duas instalações podem ver os mesmos cadastros. Atualizar ou remover em uma afeta a outra. Para separar as bibliotecas, defina um XDG_DATA_HOME absoluto diferente em cada ambiente, sem links simbólicos. Confira o proprietário e use um volume Linux sensível à caixa com permissões Unix, O_TMPFILE, flock, links físicos e acesso a `/proc/self/fd`.
-
-Verifique `rices read NOME` e as dependências no ambiente da chamada. Um caminho do host pode faltar na caixa. Um script com `#!/usr/bin/env python3` usa o Python do PATH atual. No Bash 5.2.21 do Ubuntu, uma falha sob `set -e` durante a carga persistente pode gerar avisos adicionais do próprio Bash. Veja a [matriz e o ensaio entre ambientes](docs/development/portability.md).
 
 ## Guardar e consultar
 
