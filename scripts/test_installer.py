@@ -278,3 +278,53 @@ def test_unlisted_module(home, wheels):
         archive.writestr("rices/private.py", b"")
     assert b"Unexpected wheel" in command("install", "--wheel", bad, fails=True)
     assert not (home / ".local").exists()
+
+
+def test_license_format(home, wheels):
+    base = wheels[0]
+    bad = home / base.name
+    for target, old, new in [
+        ("licenses/LICENSE", b"2026", b"2025"),
+        ("METADATA", b"License-Expression: MIT", b"License-Expression: ISC"),
+        ("METADATA", b"License-File: LICENSE", b"License-File: OTHER"),
+        ("METADATA", b"License-File: LICENSE", b"License-File: LICENSE\nLicense-File: LICENSE"),
+        ("entry_points.txt", b":main", b":other"),
+    ]:
+        modified(base, bad, target, old, new)
+        command("install", "--wheel", bad, fails=True)
+    with ZipFile(base) as src, ZipFile(bad, "w") as dst:
+        for name in src.namelist():
+            if not name.endswith("/licenses/LICENSE"):
+                dst.writestr(name, src.read(name))
+    assert b"Missing wheel license" in command("install", "--wheel", bad, fails=True)
+    assert not (home / ".local").exists()
+
+
+def test_legacy_rollback(home, wheels):
+    # Build the old layout independently, including a consistent RECORD.
+    config = (ROOT / "pyproject.toml").read_text()
+    (home / "pyproject.toml").write_text(
+        "\n".join(line for line in config.splitlines() if not line.startswith("license")))
+    (home / "README.md").write_text("Legacy fixture")
+    (home / "rices").mkdir()
+    for path in [*sorted((ROOT / "rices").glob("*.py")), ROOT / "rices/integration.bash"]:
+        (home / "rices" / path.name).write_bytes(path.read_bytes())
+    run(PYTHON, "-I", "-m", "pip", "wheel", "--no-build-isolation", "--no-index",
+        "--no-cache-dir", "--no-deps", ".")
+    legacy = home / wheels[0].name
+    with ZipFile(legacy) as archive:
+        assert not any("licenses/" in name for name in archive.namelist())
+    command("install", "--wheel", legacy, "--python", PYTHON)
+    current = home / ".local/opt/rices/host/current"
+    old = current.resolve()
+    before = snapshot(old)
+    for wheel in wheels:
+        command("update", "--wheel", wheel, "--python", PYTHON)
+        assert b"Rollback available" in command("check")
+    assert len(list(current.parent.glob("release-*"))) == 3
+    command("rollback")
+    assert current.resolve() != old
+    command("rollback")
+    assert current.resolve() == old and snapshot(old) == before
+    assert b"No previous" in command("check")
+    removal(b"yes\n", success=True)
