@@ -306,6 +306,8 @@ def test_recovery(home, wheels):
     assert b"usage:" in run(cli, "--help")
     assert run(cli, "read", "demo") == COMMON
     assert run(cli, "demo", "still works") == b"still works"
+    assert Path("events").read_bytes() == b"exec\n"
+    Path("events").unlink()
     assert b"rices: script not found" in run(cli, "read", "missing", fails=True)
     (candidate / "venv/bin/python").unlink()
     assert run(candidate / "bin/rices", "--help", fails=True)
