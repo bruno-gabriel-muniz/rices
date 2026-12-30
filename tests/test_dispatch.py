@@ -9,6 +9,15 @@ import pytest
 from rices import bash, storage
 
 
+def test_missing_definition_preserves_resource_error(tmp_path, monkeypatch):
+    monkeypatch.setattr(bash, "__file__", str(tmp_path / "bash.py"))
+    with pytest.raises(OSError, match=r"cannot read installed integration\.bash") as caught:
+        bash.definition()
+    cause = caught.value.__cause__
+    assert isinstance(cause, FileNotFoundError)
+    assert cause.filename == str(tmp_path / "integration.bash")
+
+
 @pytest.fixture
 def channel(monkeypatch):
     with tempfile.TemporaryFile() as reader:
