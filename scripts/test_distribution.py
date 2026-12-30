@@ -51,7 +51,7 @@ def wheels(tmp_path_factory):
     work = tmp_path_factory.mktemp("wheel")
     repo = work / "sources"
     (repo / "scripts").mkdir(parents=True)
-    for name in ("scripts/build-wheel.py", "pyproject.toml", "README.md"):
+    for name in ("scripts/build-wheel.py", "pyproject.toml", "README.md", "LICENSE"):
         shutil.copyfile(ROOT / name, repo / name)
     shutil.copytree(ROOT / "rices", repo / "rices", ignore=shutil.ignore_patterns("__pycache__"))
     (repo / "rices/private.py").write_text("unrelated")
@@ -199,7 +199,13 @@ def test_archive(home, wheels):
         with ZipFile(wheel) as archive:
             assert not any("private" in name for name in archive.namelist())
             metadata, = (name for name in archive.namelist() if name.endswith("/METADATA"))
+            folder = metadata.removesuffix("METADATA")
+            assert archive.read(folder + "licenses/LICENSE") == (ROOT / "LICENSE").read_bytes()
+            assert archive.read(folder + "entry_points.txt").splitlines() == [
+                b"[console_scripts]", b"rices = rices.__main__:main"]
             headers, description = archive.read(metadata).split(b"\n\n", 1)
+            assert b"License-Expression: MIT" in headers.splitlines()
+            assert b"License-File: LICENSE" in headers.splitlines()
             assert b"Requires-Python: >=3.11" in headers
             assert b"Operating System :: POSIX :: Linux" in headers
             assert description.strip() == (ROOT / "README.md").read_bytes().strip()

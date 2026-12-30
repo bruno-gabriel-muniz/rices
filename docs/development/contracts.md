@@ -112,3 +112,9 @@ A ausência isolada de `integration.bash` permite diagnosticar a CLI convenciona
 A raiz de instalação e a biblioteca precisam ser disjuntas. O instalador recusa sobreposição antes de criar diretórios, inclusive quando XDG_DATA_HOME aponta para `$HOME/.local/opt`.
 
 O instalador exige a lista exata dos módulos e do recurso Bash da distribuição. Um módulo Python adicional, mesmo diretamente em `rices/`, deve falhar antes da criação da instalação.
+
+### Wheel MIT e compatibilidade
+
+O [pedido de preparação](../prompts/pre-auditoria.md) aprova PEP 639. A construção exige Metadata-Version 2.4, License-Expression MIT, License-File LICENSE e `licenses/LICENSE` dentro do único diretório dist-info. Compara a licença com a raiz e mantém os seis módulos, integration.bash, METADATA, WHEEL, entry_points.txt, top_level.txt e RECORD. A única entrada é `rices = rices.__main__:main`.
+
+O [auxiliar](../../scripts/installer.py) confere também o SHA-256 do aviso MIT. Ao revisar a licença, reveja esse valor e a compatibilidade antes de distribuir. O legado aceito tem os mesmos arquivos básicos sem o aviso e sem declarações de licença. Combinações parciais e nomes duplicados são inválidos. O formato não autentica a procedência. A recuperação verifica o inventário instalado e a execução da versão anterior sem reabrir a wheel.

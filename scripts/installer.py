@@ -14,6 +14,8 @@ from zipfile import BadZipFile, ZipFile
 
 UID = os.geteuid()
 SLOT = r"release-[a-z0-9_]{8}"
+# Match the product notice even when installing outside a checkout.
+LICENSE_SHA256 = "bb508ded03dd9c99bd8df0d58da6d25c2b2088947289378e9457f5e02790c3c7"
 MARK = ".rices-v1"
 
 
@@ -108,10 +110,25 @@ def wheel(path):
             "storage.py", "integration.bash")}
         expected.update(folder + name for name in (
             "METADATA", "WHEEL", "entry_points.txt", "top_level.txt", "RECORD"))
+        license_path = folder + "licenses/LICENSE"
+        if license_path in names:
+            expected.add(license_path)
         require(sorted(names) == sorted(expected), "Unexpected wheel contents")
         meta = BytesParser().parsebytes(archive.read(folder + "METADATA"))
         require(meta.get_all("Name") == ["rices"] and meta.get_all("Version") == [version],
                 "Wrong wheel package name or version")
+        require("License" not in meta, "Unexpected legacy License header")
+        if license_path in names:
+            require(meta.get_all("Metadata-Version") == ["2.4"]
+                    and meta.get_all("License-Expression") == ["MIT"]
+                    and meta.get_all("License-File") == ["LICENSE"]
+                    and hashlib.sha256(archive.read(license_path)).hexdigest() == LICENSE_SHA256,
+                    "Invalid MIT license or metadata")
+        else:
+            require("License-Expression" not in meta and "License-File" not in meta,
+                    "Missing wheel license")
+        require(archive.read(folder + "entry_points.txt").splitlines() ==
+                [b"[console_scripts]", b"rices = rices.__main__:main"], "Invalid entry point")
         require(archive.testzip() is None, "Damaged wheel")
     print(version, digest(path))
 
