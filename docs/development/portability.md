@@ -90,7 +90,7 @@ No ensaio real, a caixa consultou e atualizou a cópia do host e observou a remo
 - A exigência é conservadora e adequada ao /tmp compartilhado confiável. Sticky bit por si só não autentica o proprietário da pasta. O canal ainda exige arquivo regular do usuário, 0600, vazio, desvinculado e aberto para anexar. Não deduzir confiança só pelo modo nem exigir UID 0 visível em toda caixa.
 - **Proposta sem aprovação**, para futura revisão do [transporte v1](bash.md#protocolo-python-e-bash-v1). Avaliar diretório privado 0700 do usuário, com ancestrais confiáveis, sem links e com criação, abertura e desvinculação ancoradas no mesmo diretório validado. Preservar as verificações do canal. Aceitaria alguns sistemas sem /tmp compartilhado adequado, ao custo de novas verificações contra troca de caminho e possível auxiliar. Apenas obedecer a TMPDIR não oferece essas garantias.
 
-## Próxima entrega proposta
+## Alternativas consideradas antes da etapa 5
 
 | Opção | Instalar e localizar | Atualizar, remover e manter |
 |---|---|---|
@@ -100,4 +100,20 @@ No ensaio real, a caixa consultou e atualizou a cópia do host e observou a remo
 | uv tool | Isolamento por ferramenta, requer uv e seleção de Python e PATH | Gerencia substituição e remoção. Separar ferramentas e entradas entre host e caixa |
 | Instalador Bash opcional | Poderia conferir requisitos e orientar o PATH | Maior custo de testar conflitos, atualização, reversão e remoção segura |
 
-Recomendar wheel local em venv dedicada por ambiente, sem escrever no Python do sistema do Bazzite ou reutilizar a venv do host no Ubuntu. Manter a biblioteca fora dos diretórios da instalação em todas as opções. Validar atualização, desinstalação, preservação dos dados e conflitos no PATH na etapa 5. pipx e uv tool são alternativas a ensaiar. O uso de uv para obter CPython não valida uv tool. Nenhum instalador ou publicação nesta etapa.
+A etapa 5 adotou wheel local com venv dedicada. pipx e uv tool continuam sem ensaio.
+
+## Distribuição local
+
+Em 2026-12-30, no Bazzite 45 x86_64 com Python do sistema 3.15.3 e Bash 5.3.15, duas construções de `9549fe4` com as ferramentas da matriz produziram arquivos idênticos de 15.129 bytes. A [verificação](../../scripts/build-wheel.py) exige seis módulos Python, integration.bash e cinco entradas dist-info. Nenhum arquivo de desenvolvimento acompanha a instalação. A versão local +upgrade existe apenas na árvore temporária. A produção em rices permanece idêntica a 80d8e93, sem necessidade de repetir as cinco versões.
+
+Para reproduzir os quatro [testes de distribuição](../../scripts/test_distribution.py) sem rede, use Bubblewrap onde namespaces forem permitidos. O checkout fica somente para leitura e os dados temporários desaparecem ao final.
+
+```bash
+bwrap --unshare-net --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --chmod 1777 /tmp \
+  --setenv HOME /tmp --setenv XDG_DATA_HOME /tmp/data \
+  .venv/bin/python -B -m pytest -p no:cacheprovider -q scripts/test_distribution.py
+```
+
+As duas instalações simulam host e caixa com o mesmo Python e HOME. O ensaio usou pip interno e pip externo com --python em venv criada sem pip. O segundo caminho evita ensurepip. Não houve novo ensaio em Distrobox real, ASDF ou Python compilado sem ensurepip. Para incompatibilidade, o teste altera Requires-Python em uma cópia descartável. A interrupção por SIGTERM ocorre entre criação da venv e instalação, antes de trocar o PATH. A falha de instalação usa wheels ausente, inválida e incompatível. O teste de permissão exige usuário sem privilégios.
+
+A jornada compara nomes, modos e hashes da biblioteca, da segunda instalação e do projeto. Eventos sintéticos distinguem execução explícita de efeitos indevidos. O cache de ferramentas fica fora do HOME de teste, pois pip pode não criar .cache. O [guia](../instalacao.md) explica a recuperação manual. A suíte funcional e a do coletor são independentes.

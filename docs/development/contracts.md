@@ -72,6 +72,12 @@ Se `shell/` desaparecer entre a criação e a abertura ou for substituído duran
 - `execution.run_selected(selected, arguments)` recebe essa mesma seleção. Só aceita `exec`. `bash.dispatch` fecha o controle e reutiliza a abertura. A rota sem integração mantém a recusa de persistentes.
 - `content.interpreter_for(prefix)` aplica a gramática convencional. `content.validate_shell(script)` lê a partir do início até EOF na cópia preparada. Ambos os caminhos de validação persistente usam `content.shell_blocks`. No despacho, só esses blocos seguem para o transporte, com conferência de tamanho e fechamento antes do sucesso.
 
+## Distribuição local aprovada
+
+O [pedido](../prompts/distribuicao.md) aprova wheel e venv dedicada por ambiente Linux, por usuário, sem instalação global, sudo ou alteração automática do shell. Python 3.11+, sem dependências Python externas de execução. A entrada instalada e o recurso Bash mantêm a quarta entrega. Instalar, atualizar, recuperar ou desinstalar o aplicativo preserva os cadastros e não os executa.
+
+O [guia](../instalacao.md) implementa a seleção manual por PATH com identificadores explícitos. O layout é uma escolha operacional. Não há novo contrato de API, formato, protocolo ou atualização atômica do aplicativo.
+
 ## Revisão
 
 Ao revisar mensagens do terminal, confira se algum consumidor depende do texto, do canal de saída ou do código de retorno. Para mudar um contrato aprovado, siga esta sequência.

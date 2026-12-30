@@ -9,6 +9,7 @@ Leia apenas a linha da tarefa e o AGENTS.md mais próximo dos arquivos afetados.
 | Mudar uma interação | [Interfaces](docs/development/interfaces.md) | Jornada, falhas e cancelamento |
 | Validar integração Bash | [Arquitetura Bash aprovada](docs/development/bash.md) | [Ensaios isolados](docs/development/bash-experiments.md) e [limites implementados](docs/development/contracts.md#quarta-entrega-aprovada) |
 | Construir a wheel | [Metadados](pyproject.toml) e [construção](scripts/build-wheel.py) | Na venv com pip, setuptools 68+ e wheel, execute `python scripts/build-wheel.py DIRETORIO_NOVO`. Confira os arquivos e os bytes antes da instalação |
+| Validar distribuição | [Guia](docs/instalacao.md) e [jornada](scripts/test_distribution.py) | Na mesma venv com o extra test, rode `.venv/bin/python -m pytest -q scripts/test_distribution.py` separadamente. Para isolamento sem rede, veja o [ensaio](docs/development/portability.md#distribuição-local) |
 | Validar portabilidade | [Matriz Linux](docs/development/portability.md) | Wheel fora do checkout, suíte em primeiro plano e [ensaio compartilhado](docs/development/portability.md#repetir-o-compartilhamento) |
 | Avaliar consumo | [Métricas](docs/development/metrics.md) | python3 scripts/test-metrics.py |
 | Localizar um pedido | [Histórico](docs/prompts/README.md) | Conferir o pedido no commit |

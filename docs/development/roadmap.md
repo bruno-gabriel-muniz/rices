@@ -19,7 +19,7 @@ A unidade de cadastro é um arquivo. Dependências, caminhos e auxiliares ficam 
 
 A etapa 1 usa Python 3.11+ e argparse no Linux. A interface e o armazenamento estão separados. Pytest e coverage são ferramentas de desenvolvimento. O empacotamento local usa pyproject.toml.
 
-A etapa 2 usa o shebang ou Bash padrão e substitui o processo da CLI pelo interpretador. A etapa 3 publica atualizações por substituição atômica e valida a versão antes da remoção confirmada. A etapa 4 integra Bash de forma voluntária. A distribuição permanece proposta. A [matriz de portabilidade](portability.md) registra a validação anterior à distribuição.
+A etapa 2 usa o shebang ou Bash padrão e substitui o processo da CLI pelo interpretador. A etapa 3 publica atualizações por substituição atômica e valida a versão antes da remoção confirmada. A etapa 4 integra Bash de forma voluntária. A etapa 5 distribui localmente por wheel. A [matriz de portabilidade](portability.md) registra a validação anterior à distribuição.
 
 ## Entregas e testes
 
@@ -45,10 +45,12 @@ O [pedido de implementação](../prompts/2026-12-29-modos.md) aprova a [arquitet
 
 O [pedido final](../prompts/2026-12-29-integracao.md) completa despacho e ativação. A [jornada com venv](../../tests/test_project.py) confirma o diretório, a resolução do Python, a função, a exportação e a desativação no mesmo Bash. Os [ensaios](bash-experiments.md) e [testes de transporte](../../tests/test_dispatch.py) cobrem entrega parcial e mudanças após seleção. O compartilhamento foi verificado entre Bazzite e Distrobox Ubuntu 24.04. O Bash 5.2.21 apresentou avisos extras sob errexit.
 
-### 5. Instalar e documentar
+### 5. Distribuição local — concluída
 
-Proposta após os ensaios de portabilidade, sujeita a decisão. Usar wheel e uma venv dedicada por ambiente. Reavaliar errexit em outras revisões de Bash 5.2.
+O [guia](../instalacao.md) descreve construção, instalação em venv dedicada por ambiente, seleção pelo PATH, troca manual de instalação, recuperação e desinstalação. A [jornada isolada](../../scripts/test_distribution.py) verifica os dois modos, a biblioteca compartilhada e falhas. Veja as [limitações do ensaio](portability.md#distribuição-local).
 
-Em ambiente descartável, instalar, chamar pelo PATH fora do checkout e conferir ajuda e exemplos. Testar destino sem permissão e dependência ausente com diagnóstico acionável. Atualizar e desinstalar a CLI, comprovando que a biblioteca sobrevive e a inicialização do Bash permanece intacta. Documentar requisitos, limites da cópia, confiança e integração opcional.
+### Próxima etapa proposta
+
+Avaliar um instalador Bash que reserve destinos exclusivos, confira dependências e conflitos e valide a instalação candidata antes de orientar a seleção. A implementação exige pedido próprio.
 
 A primeira versão de automações comuns cobre as etapas 1 a 3. Ficam fora do escopo inicial geração por IA, GUI, sincronização remota, histórico de versões e execução automática em outros ambientes.
