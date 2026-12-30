@@ -33,3 +33,5 @@ O [pedido de importação do kit 1.0](2026-12-29-importar.md) foi preservado int
 [Distribuição local](distribuicao.md) de 2026-12-30, pedido integral da conversa sem cortes ou anexos. Aprova wheel e venv por ambiente. Pedido e evidência externa em `282a3a2`, build em `9549fe4`. [Guia](../instalacao.md) e [jornada](../../scripts/test_distribution.py) concluídos com [limites registrados](../development/portability.md#distribuição-local). Instalador futuro fora do escopo.
 
 [Instalador Bash](instalador.md) de 2026-12-30, pedido integral da conversa sem cortes ou anexos. Aprova o ciclo local sobre `9984ec4`. Pedido em `0fb2f8f`, instalação e diagnóstico em `f47537c`, ciclo em `6305e6c`, correções em `93e58f1` e `93afaa5`. Entrega concluída com [guia](../instalacao.md) e [matriz](../development/portability.md#instalador-bash).
+
+[Preparação para auditoria](pre-auditoria.md) de 2026-12-30, pedido integral da conversa sem cortes ou anexos. Autoriza MIT, PEP 639 e ensaio real com a caixa existente sobre `f653c36`. Em andamento.
