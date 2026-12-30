@@ -295,7 +295,18 @@ def test_recovery(home, wheels):
     install(candidate, new, external=True)
     resource, = (candidate / "venv/lib").glob("python*/site-packages/rices/integration.bash")
     resource.unlink()
-    assert b"rices:" in run(candidate / "bin/rices", "--init", "bash", fails=True)
+    cli = candidate / "bin/rices"
+    for unavailable in ("missing", "directory"):
+        if unavailable == "directory":
+            resource.mkdir()
+        result = subprocess.run([cli, "--init", "bash"], capture_output=True, timeout=10)
+        assert result.returncode == 1 and result.stdout == b"", result
+        assert b"rices: cannot read installed integration.bash" in result.stderr
+        assert b"install.sh check" in result.stderr
+    assert b"usage:" in run(cli, "--help")
+    assert run(cli, "read", "demo") == COMMON
+    assert run(cli, "demo", "still works") == b"still works"
+    assert b"rices: script not found" in run(cli, "read", "missing", fails=True)
     (candidate / "venv/bin/python").unlink()
     assert run(candidate / "bin/rices", "--help", fails=True)
     assert snapshot(active) == original

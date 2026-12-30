@@ -13,7 +13,13 @@ _SHELL = b"#rices-v1\n"
 
 
 def definition() -> bytes:
-    return Path(__file__).with_name("integration.bash").read_bytes()
+    try:
+        return Path(__file__).with_name("integration.bash").read_bytes()
+    except OSError as error:
+        raise OSError(
+            f"cannot read installed integration.bash ({error.strerror or error}). "
+            "Run install.sh check for this installation."
+        ) from error
 
 
 def _channel() -> BinaryIO:
