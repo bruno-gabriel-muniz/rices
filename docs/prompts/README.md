@@ -38,4 +38,4 @@ O [pedido de importação do kit 1.0](2026-12-29-importar.md) foi preservado int
 
 [Auditoria independente para 0.1.0](auditoria.md) de 2026-12-30, pedido integral da conversa sem cortes ou anexos. Pedido em `2817784`. Avaliação de `a15fa27` concluída no [relatório](../development/audit-0.1.0.md), sem correções ou publicação.
 
-[Correções selecionadas da auditoria](correcoes-auditoria.md) de 2026-12-30, pedido integral da conversa sem anexos. Autoriza A01 a A05 em `a1200bc` e adia A06. Implementação e verificações no [roteiro](../development/roadmap.md).
+[Correções selecionadas da auditoria](correcoes-auditoria.md) de 2026-12-30, pedido integral da conversa sem anexos. Autoriza A01 a A05 em `a1200bc` e adia A06. Pedido em `457161d`. Correções e verificações concluídas no [roteiro](../development/roadmap.md#correções-selecionadas-da-auditoria--concluídas).

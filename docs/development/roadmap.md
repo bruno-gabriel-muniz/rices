@@ -58,3 +58,21 @@ A primeira versão de automações comuns cobre as etapas 1 a 3. Ficam fora do e
 ### Preparação para auditoria — concluída
 
 O [pedido](../prompts/pre-auditoria.md) definiu a [licença MIT](../../LICENSE) e o empacotamento PEP 639. A [validação](portability.md#preparação-para-auditoria) inclui Ubuntu real sem ensurepip, retenção e recuperação da instalação anterior. A próxima revisão é a auditoria independente. A versão continua 0.1.0.dev0, sem publicação.
+
+### Correções selecionadas da auditoria — concluídas
+
+A [auditoria independente](audit-0.1.0.md) permanece como registro de `a15fa27`. O [pedido integral](../prompts/correcoes-auditoria.md) autoriza as correções em `a1200bc`.
+
+| Achado | Resolução | Verificação |
+| --- | --- | --- |
+| A01 | `check` distingue presença, integridade e disponibilidade de rollback. A falta isolada do recurso Bash ainda permite conferir a CLI convencional. Commit `1c3ff2c`. | [Instalador](../../scripts/test_installer.py), casos `test_optional_resource`, `test_tampering` e `test_legacy_rollback`. Conferem seleção e inventários durante diagnóstico e recusa. |
+| A02 | `--init bash` identifica o recurso instalado indisponível e orienta o diagnóstico. Commits `5bba30f`, `eba8ac8` e `dbda47a`. | [Distribuição](../../scripts/test_distribution.py), `test_recovery`, e [despacho](../../tests/test_dispatch.py), `test_missing_definition_preserves_resource_error`. O caso A01 também verifica o diagnóstico do instalador. |
+| A03 | A fixture lê a versão do projeto, deriva uma variante de atualização e permite exigir uma versão esperada independente. Commit `f5b3806`. | [Distribuição](../../scripts/test_distribution.py) e instalador em cópias sem rede com `0.1.0.dev0`, `0.1.0` e `0.2.7+synthetic`. Foram 19 casos em cada cópia. A versão pública esperada rejeitou a wheel de desenvolvimento em ensaio negativo. |
+| A04 | Prazo monotônico único durante a confirmação, leitura limitada e coleta do processo na falha. Commit `fee5ff5`. | [Instalador](../../scripts/test_installer.py), `test_lock_and_confirmation` e `test_confirmation_wait_reports_failures`. As jornadas de [remoção](../../tests/test_remove_cli.py) e [modos](../../tests/test_modes_cli.py) usam a espera limitada para linhas parciais. |
+| A05 | O README começa pelo uso diário e separa a instalação editável. Commit `39245eb`. | [Instalação e exemplos](../../README.md) executados com wheel recém-construída, Bash limpo, HOME e XDG descartáveis e rede isolada. |
+
+A validação consolidada de `39245eb` executou 218 testes funcionais com cobertura Python de 99,62%, 4 testes de distribuição, 19 do instalador e 22 da metodologia. A versão oficial continua `0.1.0.dev0`. A preparação da candidata deve conferir a versão esperada e ensaiar o conjunto final conforme a [auditoria](audit-0.1.0.md#13-plano-priorizado-de-melhorias).
+
+### A06 · Retenção de versões — adiada
+
+Após o lançamento de 0.1.0, avaliar a necessidade de uma limpeza voluntária com prévia, confirmação explícita e preservação das versões necessárias à recuperação. A [medição da auditoria](audit-0.1.0.md#retenção-observada) é a referência inicial. A avaliação é uma proposta futura. O instalador continua retendo as versões até a desinstalação confirmada do ambiente.
