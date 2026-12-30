@@ -42,3 +42,7 @@ O [plano](docs/development/roadmap.md) separa requisitos das opções técnicas.
 - Use uma nova sessão em projeto confiável para carregar os perfis. Valide os TOML com `tomllib` e confira `codex app-server --strict-config --print-startup-config` e os papéis em `codex debug prompt-input` localmente. Preserve os limites e a precedência do cliente. Não publique a saída bruta.
 
 O fluxo vem do Método Codex 1.0, baseado no [InstallApps em revisão fixa](https://github.com/bruno-gabriel-muniz/InstallApps/tree/5e264f45ba6bbe8ba510d8926460dc9e2b6330d7).
+
+## Conferir a distribuição MIT
+
+Use o [contrato da wheel](docs/development/contracts.md#wheel-mit-e-compatibilidade), o [conjunto para instalação fora do clone](docs/instalacao.md#instalar-fora-do-clone) e a [matriz](docs/development/portability.md#preparação-para-auditoria). Construa em dois destinos novos com as mesmas ferramentas e use `cmp` e `sha256sum`. Confira o hash de LICENSE no auxiliar, execute `shellcheck -s bash install.sh rices/integration.bash` e valide a recuperação do legado antes de trocar os arquivos de distribuição.

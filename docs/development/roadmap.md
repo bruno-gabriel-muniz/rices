@@ -54,3 +54,7 @@ A etapa validou construção, instalação em venv dedicada por ambiente, seleç
 O [instalador](../../install.sh) usa a distribuição local da etapa 5. O [guia](../instalacao.md) explica diagnóstico, seleção atômica, recuperação e remoção confirmada. A [jornada](../../scripts/test_installer.py) exercita os dois modos e conflitos sem alterar instalações pessoais. Downloads e atualização automática continuam fora do escopo.
 
 A primeira versão de automações comuns cobre as etapas 1 a 3. Ficam fora do escopo inicial geração por IA, GUI, sincronização remota, histórico de versões e execução automática em outros ambientes.
+
+### Preparação para auditoria — concluída
+
+O [pedido](../prompts/pre-auditoria.md) definiu a [licença MIT](../../LICENSE) e o empacotamento PEP 639. A [validação](portability.md#preparação-para-auditoria) inclui Ubuntu real sem ensurepip, retenção e recuperação da instalação anterior. A próxima revisão é a auditoria independente. A versão continua 0.1.0.dev0, sem publicação.

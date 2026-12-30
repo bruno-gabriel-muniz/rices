@@ -127,3 +127,33 @@ A medição separada em Btrfs sob /var/tmp, com HOME e TMPDIR temporários, pip 
 A contagem sem linhas vazias nem comentários de linha continua em 530 no produto. O instalador soma 213 linhas em install.sh e 213 no auxiliar Python. Os testes próprios somam 235 linhas além das funções compartilhadas. Bash controla argumentos, ferramentas, fluxo e confirmação. A biblioteca padrão trata ZIP, metadados, bloqueio por descritor, inventários e operações de arquivos. Isso mantém o instalador independente da versão instalada. Na regressão do diagnóstico, a ausência isolada do recurso Bash exigiu um teste próprio para distinguir aviso de falha da CLI. Mantenha também o teste de colisão de XDG antes de criar diretórios.
 
 Passaram 12 testes do instalador e 4 de distribuição juntos sem rede. Fora dessa suíte, passaram 217 testes funcionais, com 400/401 instruções e 115/116 ramos (99,61%), e 22 do coletor. `bash -n install.sh` passou. ShellCheck ausente no PATH. A cobertura Python do produto não mede o instalador.
+
+## Preparação para auditoria
+
+Em 2026-12-30, fontes da wheel em `e267a6c`, validação consolidada em `f3dcbf6`. A [licença MIT](../../LICENSE) do produto segue a [OSI](https://opensource.org/license/mit). O [guia de empacotamento](https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license) indica setuptools 77.0.3 para PEP 639. Python 3.15.3, pip 26.1.2 e wheel 0.48.0 no build. Duas construções por versão de setuptools, com destinos novos, passaram em cmp dentro de cada par.
+
+| setuptools | Bytes | SHA-256 de rices-0.1.0.dev0-py3-none-any.whl |
+|---|---:|---|
+| 84.2.1 | 16310 | `b4512147a234bb9a74d1dfd5bd1f747f91882ac24d98f98ecd5c39e7e9e8a9ad` |
+| 77.0.3 | 16309 | `bc9ce8bbcc4dd46e54c8dc8a1a72baed53cb9311b598c0a9476dca02df63b938` |
+
+O artefato principal ficou em `dist/pre-auditoria/`. As 13 entradas seguem o [contrato](contracts.md#wheel-mit-e-compatibilidade). O SHA-256 identifica os bytes desta construção. Alterar o README muda os metadados. Um módulo extra em rices/ era aceito pelo instalador. A regressão em test_unlisted_module exige recusa antes de criar a instalação. Há testes de licença adulterada, ausente, campos incoerentes, entrada indevida e retorno ao legado. Em ensaio separado, o instalador e a wheel reconstruídos de `f653c36` criaram uma instalação real no host. O novo instalador atualizou, diagnosticou, restaurou a seleção original e removeu com confirmação.
+
+### Jornada real
+
+| Ambiente | Python e Bash | Resultado |
+|---|---|---|
+| Bazzite 45 | 3.15.3 e 5.3.15 | pip externo do sistema, atualizações, recuperação, remoção e reinstalação |
+| Distrobox Ubuntu 24.04.5 | 3.12.3 e 5.2.21 | Python do sistema sem pip e sem ensurepip, com venv. [pip externo temporário](../instalacao.md#python-sem-ensurepip) 26.1.2 via PATH, alvo explícito /usr/bin/python3 |
+
+Use diretório temporário compartilhado, HOME sintético, XDG_DATA_HOME separado da instalação e Bash sem perfis nos dois sistemas. No ensaio, a caixa Podman existente, identificada pelo rótulo Distrobox, imagem e os-release interno, iniciou parada e voltou a esse estado após conferir sessões e processos. Usamos podman exec com UID comum, ambiente limpo e arquivos locais fora do checkout. Instalação e repetição nos dois ambientes, check, importação privada sem pip na venv, entrada e comparação da saída de --init bash com o recurso passaram. Em outro ensaio no Ubuntu, um filtro seccomp local aos processos negou socket e connect. A criação de socket falhou como previsto. Instalação, check, consulta, recurso e remoção passaram offline. Antes e depois, a disponibilidade de pip e ensurepip no sistema permaneceu igual e rices ausente do Python base.
+
+No host cadastramos um exec com shebang /usr/bin/python3 e um shell para entrar no projeto e ativar a venv local de cada sistema. Listagem, leitura dos dois corpos, execução com espaço e argumento vazio, versão de Python, carregamento voluntário em Bash limpo, diretório e sys.prefix passaram em ambos. Conferimos inventários, seleção e a outra instalação durante a jornada. Após a remoção do host, a caixa continuou funcional e a biblioteca manteve os mesmos arquivos, modos, inodes e hashes. Reinstalação, nova consulta e execução nos dois sistemas passaram. Os hashes dos arquivos sintéticos .bashrc, .bash_profile, .profile e .tool-versions permaneceram iguais. Removemos as instalações descartáveis com confirmação.
+
+No tmpfs compartilhado, somando st_blocks × 512 sem seguir links, o host ocupou 135168, 266240, 397312 e 528384 bytes após a base e três atualizações sintéticas sucessivas (+test1 a +test3). Cada uma acrescentou 131072 bytes. Três rollbacks seguiram os links esperados até a primeira seleção, sempre com 528384 bytes. O instalador conserva todas as versões até a desinstalação. Não extrapole essa medida para Btrfs ou para venv com pip interno.
+
+### Verificações
+
+Passaram bash -n nos dois arquivos e ShellCheck 0.12.0 temporário com -s bash. O único aviso inicial SC2016 apontava as variáveis literais na instrução de PATH. O formato agora escapa os cifrões explicitamente e test_install confere a linha entregue ao usuário. Nenhuma supressão.
+
+No Bazzite passaram 217 testes funcionais, entre eles 33 de Bash, 16 de despacho e 1 de projeto. Cobertura do produto estável em 400/401 instruções e 115/116 ramos (99,61%). Permanecem __main__.py linha 21 e a saída da linha 41 de execution.py. Em Bubblewrap sem rede passaram os 15 testes do instalador e 4 de distribuição. Separadamente passaram os 22 do coletor. Sem linhas vazias e comentários de linha, produto 530, instalador 443 (213 Bash e 230 Python, antes 426), testes próprios do instalador 287. A jornada Ubuntu não reexecutou a matriz funcional. Permanece a ressalva anterior sobre stderr com errexit.

@@ -34,4 +34,4 @@ O [pedido de importação do kit 1.0](2026-12-29-importar.md) foi preservado int
 
 [Instalador Bash](instalador.md) de 2026-12-30, pedido integral da conversa sem cortes ou anexos. Aprova o ciclo local sobre `9984ec4`. Pedido em `0fb2f8f`, instalação e diagnóstico em `f47537c`, ciclo em `6305e6c`, correções em `93e58f1` e `93afaa5`. Entrega concluída com [guia](../instalacao.md) e [matriz](../development/portability.md#instalador-bash).
 
-[Preparação para auditoria](pre-auditoria.md) de 2026-12-30, pedido integral da conversa sem cortes ou anexos. Autoriza MIT, PEP 639 e ensaio real com a caixa existente sobre `f653c36`. Em andamento.
+[Preparação para auditoria](pre-auditoria.md) de 2026-12-30, pedido integral da conversa sem cortes ou anexos. Autoriza MIT, PEP 639 e ensaio real com a caixa existente sobre `f653c36`. Pedido em `7908890`, licença em `0e40acb`, correção em `6103170`, ajuste Bash em `9ee0061`, build em `e267a6c` e testes em `f3dcbf6`. Concluída com [matriz](../development/portability.md#preparação-para-auditoria) e [guia](../instalacao.md).

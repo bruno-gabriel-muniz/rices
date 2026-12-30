@@ -93,3 +93,35 @@ python3 -m venv "$ferramentas/build" &&
 A preparação pode precisar de rede. Com as ferramentas locais, a construção usa pip sem índice nem isolamento adicional. O [script](../scripts/build-wheel.py) copia apenas entradas explícitas para uma área nova, fixa a data de empacotamento, confere a lista completa, a entrada, os metadados MIT e os bytes do pacote e de LICENSE e grava `dist/rices-0.1.0.dev0-py3-none-any.whl`. Para repetir sem substituir arquivos, passe outro diretório como argumento. Compare com `cmp` usando as mesmas ferramentas e fontes. A tag any descreve o pacote Python puro. O Rices requer Linux.
 
 Pytest e coverage pertencem ao extra test. Nenhuma dependência Python externa é necessária em execução. A [licença do coletor](development/metrics-LICENSE.txt) acompanha as ferramentas de desenvolvimento. O Rices tem [licença MIT](../LICENSE) própria.
+
+## Instalar fora do clone
+
+Para um futuro pacote no GitHub Releases, distribua juntos os quatro arquivos abaixo. A publicação continua pendente. Obtenha o conjunto da mesma revisão e confira sua origem e o SHA-256 da wheel antes de executar o instalador.
+
+```text
+LICENSE
+install.sh
+scripts/installer.py
+dist/rices-0.1.0.dev0-py3-none-any.whl
+```
+
+Entre no diretório que contém `install.sh` e siga [a instalação](#instalar-uma-wheel). O Bash localiza o auxiliar Python pelo caminho relativo ao script. Conserve ambos para diagnóstico, atualização, recuperação e remoção. A licença acompanha também a wheel. O instalador verifica os bytes pelo resumo incorporado no auxiliar. Não precisa ler LICENSE externo, acessar o checkout, nem usar setuptools em execução. Com a wheel em outro lugar, ajuste apenas `--wheel`.
+
+As wheels anteriores não traziam licença nem os dois campos MIT. O novo instalador reconhece o [formato legado completo](development/contracts.md#wheel-mit-e-compatibilidade). Use o novo par de scripts para atualizar. O par antigo rejeita o arquivo adicional. Mesmo com a versão 0.1.0.dev0 inalterada, a wheel mudou de hash. Use `update` para migrar. Depois de um rollback, uma nova atualização parte da seleção atual. As outras versões continuam ocupando espaço até a remoção confirmada do ambiente.
+
+## Python sem ensurepip
+
+Confira `/usr/bin/python3 -IB -m ensurepip --version` e `/usr/bin/python3 -IB -m pip --version`. Se faltarem ambos, mas houver venv, prepare um pip externo em ambiente temporário. O exemplo exige uma wheel confiável e compatível de pip já disponível localmente. Ajuste o caminho e o identificador.
+
+```bash
+pip_whl=/caminho/pip-26.1.2-py3-none-any.whl
+ferramentas=$(mktemp -d) &&
+/usr/bin/python3 -IB -m venv --without-pip "$ferramentas/pip" &&
+PIP_CONFIG_FILE=/dev/null PYTHONPATH="$pip_whl" /usr/bin/python3 -B -m pip \
+    --isolated --python "$ferramentas/pip" install --no-index --no-deps --no-cache-dir "$pip_whl" &&
+"$ferramentas/pip/bin/python3" -IB -m pip --help | grep -- --python &&
+PATH="$ferramentas/pip/bin:$PATH" bash install.sh install --env ubuntu-dev \
+    --python /usr/bin/python3 --wheel dist/rices-0.1.0.dev0-py3-none-any.whl
+```
+
+O PYTHONPATH vale só para preparar a ferramenta. O instalador usa Python isolado. O argumento `--python /usr/bin/python3` escolhe o Python base. O pip no PATH instala na venv do Rices via seu próprio `--python`. Criar uma venv com `--without-pip` omite o pip interno mesmo em sistemas com ensurepip. Após conferir a instalação, pode descartar apenas o diretório temporário criado para a ferramenta. Para atualizar, prepare novamente o PATH. Sem a ferramenta, `check` ainda pode diagnosticar a instalação e avisar da falta de pip.
