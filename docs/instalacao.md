@@ -71,7 +71,7 @@ bash install.sh uninstall --env bazzite-pc
 
 Confira ambiente, caminho e versões. Digite `yes` e Enter para remover a instalação inteira. Enter sozinho, outra resposta, Ctrl+C ou EOF antes da confirmação cancelam. A confirmação não mantém bloqueio. O instalador verifica novamente a seleção e os inventários antes de retirar o link e apagar os itens identificados. Arquivos desconhecidos, alterados ou ausentes impedem a remoção. Feche as sessões com a função ou o caminho antigos. Revise ajustes pessoais feitos à mão.
 
-A [biblioteca](../README.md#guardar-e-consultar) fica em `$XDG_DATA_HOME/rices` quando XDG_DATA_HOME é absoluto ou `$HOME/.local/share/rices` por padrão. Mantenha os caminhos separados da árvore de instalação. Para reinstalar, repita a instalação e confira `rices list --long` com o mesmo HOME e XDG. Alterações de cadastro afetam todos os ambientes que compartilham dados. Para separá-los use XDG_DATA_HOME absoluto distinto sem links. A biblioteca requer o mesmo UID e volume Linux sensível à caixa com permissões Unix, flock, O_TMPFILE, links físicos e procfs.
+A [biblioteca](../README.md#armazenamento-e-confiança) fica em `$XDG_DATA_HOME/rices` quando XDG_DATA_HOME é absoluto ou `$HOME/.local/share/rices` por padrão. Mantenha os caminhos separados da árvore de instalação. Para reinstalar, repita a instalação e confira `rices list --long` com o mesmo HOME e XDG. Alterações de cadastro afetam todos os ambientes que compartilham dados. Para separá-los use XDG_DATA_HOME absoluto distinto sem links. A biblioteca requer o mesmo UID e volume Linux sensível à caixa com permissões Unix, flock, O_TMPFILE, links físicos e procfs.
 
 ## Diagnóstico e alternativas
 

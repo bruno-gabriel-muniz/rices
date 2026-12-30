@@ -60,7 +60,7 @@ O segundo incremento acrescenta as formas abaixo. Sucesso de gerenciamento retor
 
 Para `shell`, aceitar vazio ou corpo sem shebang sob declaração do autor. Se começar com `#!`, aplicar a gramática e o limite de 255 bytes da segunda entrega. Admitir apenas `/bin/bash` ou `/usr/bin/bash` sem argumento, ou `/usr/bin/env` com argumento literal `bash`. Recusar NUL em qualquer posição. A validação não interpreta sintaxe. Conteúdo externo incompatível em cadastro estruturalmente válido ainda permite leitura, reparo e remoção.
 
-Escritores antigos podem duplicar nomes porque desconhecem a irmã. Consulte a [recuperação](../../README.md#guardar-e-consultar).
+Escritores antigos podem duplicar nomes porque desconhecem a irmã. Em caso de conflito, pare os escritores. Preserve cópias privadas separadas, confira conteúdo, dono e permissões e retire as entradas conflitantes antes de recadastrar com nomes distintos.
 
 O [pedido final](../prompts/2026-12-29-integracao.md) autoriza `rices --init bash`. Sucesso emite exclusivamente a integração estática em stdout e retorna 0. Outro alvo ou argumentos extras retornam 2. O nome `init` continua disponível. Nenhum arquivo pessoal é configurado. A função encaminha opções e verbos administrativos diretamente, inclusive sem argumentos. Para nomes usa o [protocolo privado](bash.md#protocolo-python-e-bash-v1) em primeiro plano. Falhas de preparação impedem o carregamento. Depois do início do corpo valem os efeitos e sinais do próprio Bash.
 
